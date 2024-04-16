@@ -375,6 +375,11 @@ $(document).ready(function() {
       }
     });
 
+    $('#id_colaborador').select2({
+        placeholder: 'Selecione um colaborador', // texto de espaço reservado
+        allowClear: true // permitir limpar a seleção
+    });
+
     // Funções referentes aos formulários de cadastro e edição
 
     $(confirmBtn).on('click', function() {

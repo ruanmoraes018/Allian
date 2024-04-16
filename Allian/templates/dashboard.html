@@ -29,6 +29,7 @@
                     <thead thead class="table-dark">
                         <tr>
                             <th scope="col" class="espaco-th"> Atividade</th>
+                            <th scope="col" class="espaco-th"> Colaborador</th>
                             <th scope="col" class="espaco-th">Data</th>
                             <th scope="col" class="espaco-th">Status</th>
                         </tr>
@@ -38,6 +39,7 @@
                             {% for tarefa in tarefas %}
                                 <tr>
                                     <td class="espaco-td">{{ forloop.counter }}. {{ tarefa.atividade }}</td>
+                                    <td class="espaco-td">{{ tarefa.colaborador }}</td>
                                     <td class="espaco-td">{{ tarefa.data_realizacao|date:"d/m/y | H:i" }}</td>
                                     {% if tarefa.finalizada == 'pendente' %}
                                     <td class="espaco-td task-item"><i class="fa-sharp fa-solid fa-clock"></i> {{ tarefa.finalizada }}</td>
