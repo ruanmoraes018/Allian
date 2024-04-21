@@ -50,6 +50,11 @@ body {
     animation: pulse 0.5s infinite alternate; /* Animação de pulsação para destacar o ícone */
 }
 
+.scrollable-list {
+    max-height: 300px; /* Defina a altura máxima desejada */
+    overflow-y: auto; /* Habilita a rolagem vertical quando a altura máxima é atingida */
+}
+
 @keyframes pulse {
     to {
         transform: scale(1.2); /* Escala do ícone durante a animação de pulsação */
