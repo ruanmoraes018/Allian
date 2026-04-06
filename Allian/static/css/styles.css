@@ -1,419 +1,708 @@
-body {
-    background-color: #8b008b;
-    font-size: 15px;
-    font-family: Times;
+body {background-color: #8b008b; font-size: 15px; font-family: Times;}
+.titulo-modal {background-color: #8b008b;color: white;}
+.modal-header.titulo-modal {padding: 5px;height: auto;line-height: 1.2;}
+.container-fluid {padding: 0;}
+.container-fluid .row {margin: 0;}
+.menu-grid {
+    display: grid !important; /* 🔥 força sobre o bootstrap */
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 420px;
+    padding: 10px;
+}
+.dropdown-menu.menu-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 420px;
+    padding: 10px;
 }
 
-.container-fluid {
-    padding: 0;
+.dropdown-menu.menu-grid:not(.show) {
+    display: none !important;
 }
-
-.container-fluid .row {
-    margin: 0;
-}
-
-/*NavBar*/
-
-.navbar {
-    border-bottom: 1px solid #333;
-    margin-bottom: 20px;
-}
-
-.navbar-nav {
-    margin: auto;
-}
-
-.navbar-brand {
-    font-weight: bold;
-}
-
-.navbar-light .navbar-nav a.nav-link {
+.menu-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 90px;
+    text-decoration: none;
     color: #333;
-    letter-spacing: 1px;
+    border-radius: 10px;
+    transition: 0.2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
 }
-
-/* Ícone de notificação */
-
-.notification-icon, .notification-count {
-    /* Estilo padrão do ícone de sino */
-    font-size: 24px;
+.menu-item i {
+    font-size: 22px;
+    margin-bottom: 5px;
 }
-
-.notification-count {
-    /* Estilo padrão do ícone de sino */
-    font-size: 16px;
-}
-
-.has-notifications {
-    /* Estilo do ícone de sino quando há notificações não lidas */
-    color: red; /* Cor vermelha para indicar notificações não lidas */
-    animation: pulse 0.5s infinite alternate; /* Animação de pulsação para destacar o ícone */
-}
-
-.scrollable-list {
-    max-height: 300px; /* Defina a altura máxima desejada */
-    overflow-y: auto; /* Habilita a rolagem vertical quando a altura máxima é atingida */
-}
-
-@keyframes pulse {
-    to {
-        transform: scale(1.2); /* Escala do ícone durante a animação de pulsação */
-    }
-}
-
-.list-group {
-    position: fixed; /* Define a posição como fixa */
-    top: 50px; /* Ajuste a distância do topo conforme necessário */
-    right: 200px; /* Ajuste a distância da direita conforme necessário */
-    max-width: 300px; /* Defina uma largura máxima para a lista de grupo */
-    background-color: #fff; /* Cor de fundo da lista de grupo */
-    border: 1px solid #ccc; /* Borda da lista de grupo */
-    padding: 10px; /* Espaçamento interno da lista de grupo */
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Sombra para efeito visual */
-    z-index: 1000; /* Z-index para garantir que a lista esteja acima de outros elementos */
-    display: none; /* Oculta a lista inicialmente */
-}
-
-/* Dashboard*/
-
-.dashboard {
-    padding: 0;
-    width: 100%;
-    display: block;
-}
-
-.dashboard h4 {
-    font-size: 17px;
-}
-
-.dashboard span {
-    font-size: 40px;
-    display: block;
-    width: 100%;
-}
-
-.dashboard-box {
-    float: left;
-    background-color: #DFDFDF;
-    color: #FFF;
-    padding: 20px;
-    box-sizing: border-box;
-    height: 130px;
-    width: 32%;
+.menu-item span {
+    font-size: 13px;
     text-align: center;
 }
-
-.dashboard-box:nth-child(2) {
-    margin-left: 1.5%;
-    margin-right: 1.5%;
+.menu-item:hover {
+    background-color: #f2f2f2;
 }
-
-#dashboard-lastdays {
-    background-color: #3476e2;
-}
-
-#dashboard-done {
-    background-color: #13c43f;
-}
-
-#dashboard-doing {
-    background-color: #db1e47;
-}
-
+/*NavBar*/
+.navbar {border-bottom: 1px solid #333; margin-bottom: 20px;}
+.navbar-nav {margin: auto;}
+.navbar-brand {font-weight: bold;}
+.navbar-light .navbar-nav a.nav-link {color: #333; letter-spacing: 1px;}
+/* Ícone de notificação */
+.notification-icon, .notification-count {font-size: 24px;}
+.notification-count {font-size: 16px;}
+.has-notifications {color: red; animation: pulse 0.5s infinite alternate;}
+.scrollable-list {max-height: 300px; overflow-y: auto;}
+@keyframes pulse {to {transform: scale(1.2);}}
+.list-group {position: fixed; top: 50px; right: 200px; max-width: 300px; background-color: #fff; border: 1px solid #ccc; padding: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); z-index: 1000; display: none;}
+/* Dashboard*/
+.dashboard {padding: 0; width: 100%; display: block;}
+.dashboard h4 {font-size: 17px;}
+.dashboard span {font-size: 40px; display: block; width: 100%;}
+#Logo {width: 100px; margin-top: -30px; margin-bottom: -30px;}
+.dashboard-box {float: left; background-color: #DFDFDF; color: #FFF; padding: 20px; box-sizing: border-box; height: 130px; width: 32%; text-align: center;}
+.dashboard-box:nth-child(2) {margin-left: 1.5%; margin-right: 1.5%;}
+#dashboard-lastdays {background-color: #3476e2;}
+#dashboard-done {background-color: #13c43f;}
+#dashboard-doing {background-color: #db1e47;}
+#meuGrafico {align-items: center; aspect-ratio: 16/9; width: 80%; max-width: 600px; height: auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px; margin: 0 auto;}
+@media screen and (max-width: 768px) {#meuGrafico {width: 100%;}#graficoTarefasPorCliente {width: 100%;}}
+@media screen and (max-width: 480px) {#meuGrafico {width: 100%; margin-left: 0;}#graficoTarefasPorCliente {width: 100%; margin-left: 0;}}
 /*Botão de adicionar*/
+#add-link {text-decoration: none;}
+#item-naveg {text-decoration: none; color: #545454;}
+.add-div {background-color: #3476e2; cursor: pointer; display: inline-block; color: #FFF; padding: 8px; border-radius: 5px; margin-right: 20px, margin-bottom: 15px; width: 80px;}
+.fas.fa-plus {color: #FFF; margin-right: 5px; margin-left: 5px;}
+/*Search*/
+.fas.fa-search {position: absolute; top: 43px; right: 26px; cursor: pointer;}
+.search-div {position: relative; padding: 0px; margin-right: 15px; display: inline-block;}
+.data-div {position: relative; padding: 0px; margin-top: 15px; margin-bottom: 15px; display: inline-block;}
+/* Filter*/
+.filter-div {margin-bottom: 15px; padding: 0;}
+/*#filter {display: inline-block; width: 200px; margin-left: 10px;}*/
+/*Lista de tarefas*/
+.list-div {padding: 0;}
+.task-list {padding-left: 0;}
+.task-item {list-style: none; font-size: 16px; height: 50px; padding: 0 15px; padding-top: 10px; border-bottom: 1px dashed #ccc;}
+.task-item.done {background-color: #90ee90;}
+.fa-solid.fa-file-invoice, .fas.fa-trash, .fas.fa-edit, .fas.fa-check, .fas.fa-sharp.fa-solid.fa-desktop, .fas.fa-sharp.fa-solid.fa-circle-info, .fas.fa-ban, .fas.fa-reply, .fa-solid.fa-file-pdf, .fa-brands.fa-elementor, .fa-solid.fa-print, .fa-solid.fa-user-check, .fa-solid.fa-person-circle-check, .fa-solid.fa-person-circle-minus, .fa-solid.fa-clone, .fa-brands.fa-square-letterboxd {cursor: pointer; margin: 5px; font-size: 20px; float: right;}
+.fa-solid.fa-clone {color: #2F4F4F;}
+.fa-solid.fa-file-invoice {color: #000080;}
+.fas.fa-trash {color: #db1e47;}
+.fa-solid.fa-person-circle-check, .fa-solid.fa-person-circle-minus{color: #40E0D0;}
+.fas.fa-edit {color: #13c43f;}
+.fas.fa-sharp.fa-solid.fa-desktop {color: #939;}
+.fas.fa-sharp.fa-solid.fa-circle-info {color: #ffff61;}
+.fas.fa-check {color: #CCC;}
+.fa-brands.fa-elementor {color: #1C1C1C;}
+.fa-brands.fa-square-letterboxd {color: #1C1C1C; cursor: pointer; margin: 5px; font-size: 30px; text-align: center; padding-right: 5px;}
+.fas.fa-ban {color: #b81414;}
+.fas.fa-reply {color: #c8a2c8;}
+.fa-solid.fa-file-pdf {color: #404040;}
+.done .fas.fa-check {color: #3476e2;}
+.fa-solid.fa-print {color: black;}
+/*Rodapé*/
+footer {background-color: #333; height: 100px; margin-top: 5%; border-top: 2px solid #202020;}
+footer p {color: #f5f5f5; text-align: center; top: 50%; position: relative;}
+/* Messages */
+ul.messages {padding: 0;}
+ul.messages li {list-style: none;}
+/*Paginação*/
+.pagination {margin-bottom: 20px;}
+.step-links {position: relative; margin-left: auto; margin-right: auto;}
+.step-links .current {margin-left: 5px; margin-right: 5px;}
+/*Login*/
+.auth-card {margin-bottom: 30px;}
+#btn-login {padding-left: -20%; padding-right: -20%;}
+/* Register*/
+#btn-register {padding-left: 20%; padding-right: 20%;}
+.change-form-p {margin-top: 30px; text-align: center;}
+/*Containers do Dashboard*/
+.espaco-th {padding-right: 200px; padding-left: 100px; text-align: center;}
+.espaco-td {padding-right: 93px; padding-left: auto; text-align: center;}
+.container_tabela_tarefas, .container_tabela_aniversariantes, .container_tabela_visitas {box-sizing: border-box; background-color: #DFDFDF; width: 80%; height: 50%; border-radius: .5rem; margin: 10px;}
+.container_tabela_tarefas, .container_tabela_aniversariantes, .container_tabela_visitas {overflow-x: auto; margin-left: 10%;}
+@media (max-width: 768px) {.container_tabela_tarefas,.container_tabela_aniversariantes, .container_tabela_visitas {width: 100%; margin: 10px 0;}}
+/*Modal de confirmação*/
+.modal.vibrate {animation: vibrate 1s;}
+@keyframes vibrate {0% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-10px); } 80% { transform: translateX(10px); } 100% { transform: translateX(0); }}
+/*Faixa da paginação*/
+.breadcrumb {background-color: #CCC; padding: 1%;}
+/*Formulários*/
+.titulo {margin-left: 20px;}
+.botoes {margin-bottom: 10px;}
+.formularios {margin-left: 20px; margin-right: 15px;}
+.base_botao {margin-top: 15px;}
+/*Messages*/
+ul.messages {padding: 0;}
+ul.messages li {list-style: none;}
+/*Listas*/
+.custom-dropdown {width: 200px;}
+/*Tabelas*/
+#tabelas-lista {margin-top: 10px;}
+.table-container {overflow-x: auto;}
+.table-rounded {border-radius: 20px 20px 0 0; overflow: hidden;}
+.table-rounded thead th:first-child {border-top-left-radius: 15px;}
+.table-rounded thead th:last-child {border-top-right-radius: 15px;}
+#itensTableProduto {border-radius: 20px 20px 0 0; overflow: hidden;}
+.breadcrumb {border: 1px solid #dee2e6; border-radius: 10px; padding: 10px;}
+/*Estilo de Botões*/
+.btn-ativo, .btn-ativo:hover {background-color: #ffA500; color: #fff;}
+.btn-inativo:hover {background-color: #fff; color: #007bff;}
+#id_empresa_cliente{display: flex; flex-direction: row-reverse;}
+/*Cores da tabela*/
+.table-striped tbody tr:nth-of-type(odd){background-color: #f9f9f9;}
+.table-striped tbody tr:nth-of-type(even){background-color: #e0e0e0;}
+/*Modal e posições do select2*/
+#colaborador_select{z-index: 9999;}
+#nome_emp_cli{z-index: 1000;}
+.select2-dropdown{z-index: 10000;}
+/*table{margin-top: 20px;}*/
+/*#thTable,td{text-align: center;}*/
+.select2-container--default .select2-selection--single .select2-selection__arrow {display: none;}
+.select2-container .select2-selection--single {height: calc(1.5em + .75rem + 2px);padding: .300rem .0rem;line-height: 1.5;border-radius: .25rem;}
+.select2-container {width: 100% !important;}
+.form-select {-webkit-appearance: none;-moz-appearance: none;appearance: none;background: none;padding-right: 10px;}
+#link-pagina{text-decoration: none;}
+.page-link:focus {outline: none; box-shadow: none;}
+/* Estilo para a página ativa */
+.page-item.active .page-link {background-color: #8b008b; color: white; border-color: #8b008b;}
+#search-form {z-index: 10;}
+/*Ícone de Lista O.S.*/
+#info-icon {font-size: 25px; cursor: pointer; display: block; margin-top: 5px; color: #e6a519;}
+body .select2-container .select2-results__option--highlighted {background-color: #8b008b !important;}
+#alertas {width: 100%;}
+@media (min-width: 768px) {#alertas {width: 400px;}}
+/* Estilo para itens selecionados */
+body .select2-container .select2-results__option[aria-selected="true"] {background-color: #8b008b !important;font-weight: bold;}
+/* Alterando a cor do texto no campo de seleção */
+body .select2-container .select2-selection__rendered {font-size: 14px;}
+.logo-hover {cursor: pointer;width: 50px;height: 50px;border: 1px solid #ddd;border-radius: 50%;margin-top: 5px;transition: transform 0.3s ease, box-shadow 0.3s ease, border-radius 0.3s ease;}
+/* Estilo ao passar o mouse */
+.logo-hover:hover {transform: scaleX(3.5) scaleY(2.5);z-index: 10000;position: relative;box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);border-radius: 0;}
+.custom-border {border: 1px solid gray;padding: 10px;border-radius: 5px;background-color: #f9f9f9;margin-bottom: 10px;}
+.btn.dropdown-toggle::after {display: none;}
+/*Trilho da Barra de Rolar*/
+::-webkit-scrollbar {width: 8px;}
+::-webkit-scrollbar-track {background: #f1f1f1;border-radius: 100px;}
+::-webkit-scrollbar-thumb {background: #8b008b;border-top-left-radius: 100px 100px;border-top-right-radius: 100px 100px;border-bottom-left-radius: 100px 100px;border-bottom-right-radius: 100px 100px;}
+::-webkit-scrollbar-thumb:hover {background: #8b008b;}
+/* Estilo para Firefox */
+* {scrollbar-width: thin;scrollbar-color: #8b008b #f1f1f1;}
+#graficoTarefasPorCliente {align-items: center;aspect-ratio: 16 / 9;width: 100%;max-width: 600px;height: auto; /* Mantém a proporção com base na largura */
+    padding: 20px;border: 1px solid #ddd;border-radius: 10px;margin: 0 auto;box-sizing: border-box;margin-top: 10px;}
+#css-idSistema {margin-top: 10px;width: 30px;}
+#p-inicio {
+    font-size: 1.5vw;
+    line-height: 1.5;
+    max-width: 50%; /* Controla a largura máxima */
+    text-align: justify; /* Justifica o texto */
+    background-color: transparent; /* Apenas para visualização */
+    margin-left: auto; /* Empurra o elemento para a direita */
+    padding: 10px; /* Adiciona espaçamento interno */
+    color: white;
+    margin-bottom: 125px;
+}
+#p1-inicio {
+    font-size: 1.5vw;
+    line-height: 1.5;
+    max-width: 70%; /* Controla a largura máxima */
+    text-align: justify; /* Justifica o texto */
+    background-color: #4B0082; /* Apenas para visualização */
+    margin-left: auto; /* Empurra o elemento para a direita */
+    padding: 10px; /* Adiciona espaçamento interno */
+    color: white;
+    display: flex;
+    margin-right: 30px;
+    margin-top: -12%;
+    border-radius: 20px;
+}
 
-#add-link {
+#body-inicio {
+    background-image: url('../img/post_inicioo.png');
+    background-repeat: repeat-y; /* Evita repetição */
+    background-position: top center; /* Alinha ao topo e centraliza horizontalmente */
+    background-size: cover; /* Faz a imagem cobrir a área completamente */
+    width: 100%; /* Largura total */
+    height: 100vh; /* Altura total da viewport */
+    padding: 0; /* Remove espaços internos */
+    margin: 0; /* Remove margens externas */
+    overflow-x: hidden; /* Remove qualquer rolagem */
+}
+
+#h2-inicio {
+    font-family: Impact, sans-serif;
+    font-size: 4vw; /* Tamanho responsivo */
+    margin: 10px 30px; /* Margem entre o título e o texto */
+    display: flex;
+    justify-content: flex-end;
+    color: white;
+}
+.container-card {
+    font-size: 3vw;
+    background-color: #A020F0;
+    display: flex;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    overflow-x: auto;
+}
+#h5-inicio {
+    background-color: #A020F0;
+    font-weight: bold;
+    color: #1C1C1C;
+    text-align: center;
+    width: 50%;
+    display: flex;
+    margin-top: 1.5%;
+    margin-left: 5%;
+}
+#h4-inicio {
+    margin-left: 2%;
+    font-weight: bold;
+    width: 90%;
+}
+
+#logo-inicio {
+    width: 10%;
+    height: 15%;
+    text-align: center;
+    padding: 10px;
+    display: flex;
+    justify-content: flex-start;
+    margin-right: 25px;
+     /* Efeito suave */
+}
+
+  /* Estilo ao passar o mouse */
+
+
+#logo-sobre {
+    justify-content: start;
+    width: 25%;
+    height: 25%;
+    margin-top: 20px;
+}
+#h3-inicio {
+    font-family: Impact, sans-serif;
+    font-size: 4vw;
+    display: inline;
+    justify-content: center;
+    margin-left: 5%;
+    color: white;
+}
+.div-ini {
+    font-size: 1.4vw;
+    line-height: 1.5;
+    text-align: justify; /* Justifica o texto */
+    background-color: transparent; /* Apenas para visualização */
+    margin-right: auto; /* Empurra o elemento para a direita */
+    margin-left: 15px;
+    padding: 10px; /* Adiciona espaçamento interno */
+    color: white;
+    display: flex;
+}
+#foto-dispositivos {
+    justify-content: flex-end;
+    margin-left: 5px;
+    width: 60%;
+    height: 60%;
+}
+#h3-seg {
+    font-family: Impact, sans-serif;
+    font-size: 3vw;
+    text-align: center;
+    justify-content: center;
+    color: white;
+}
+#div-fim {
+    font-family: Impact, sans-serif;
+    font-size: 3vw;
+    text-align: left;
+    margin-left: auto;
+    color: white;
+    width: 50%;
+}
+.botao-guia {
+    text-align: right;
+    margin: 40px 40px;
+}
+.bot-guia {
+    background-color: #8B008B;
+    font-size: 2vw;
+    border: #8B008B;
+    border-top-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    color: white;
+}
+.bot-guia:hover {
+    background-color: #A020F0;
+    color: white;
+}
+.bot-guia:focus {
+    background-color: #A020F0;
+    color: white;
+}
+.bot-guia:active{
+    background-color: #A020F0;
+    color: white;
+}
+#div-seg {
+    text-align: center;
+}
+#ft-seg {
+    width: 250px;
+    height: 175px;
+    border: solid #D3D3D3;
+    margin: 5px;
+    transition: transform 0.4s ease, box-shadow 0.4s ease, border-radius 0.4s ease; /* Efeito suave */
+}
+#ft-seg:hover {
+    transform: scaleX(1.25) scaleY(1.25);/* Ampliação maior */
+    z-index: 10000;
+    position: relative;
+}
+.p-bt {
+    font-weight: bold;
+    font-size: 2vw;
+    color: white;
+    margin-left: 20px;
+    margin-top: 40px;
+    display: inline;
+}
+#navbar-inicio {
+    background-color: white;
+    color: #8b008b;
+    margin-left: -100px;
+    margin-right: -100px;
+    padding: 10px 0;
+}
+
+/* Garante que os links da navbar fiquem visíveis */
+.navbar .nav-tabs .nav-link {
+    color: #8b008b;
+}
+
+/* Ajusta o espaçamento e o comportamento do menu */
+.navbar-nav {
+    text-align: center;
+}
+.nav-tabs {
+    border-bottom: none !important;
+}
+.nav-tabs .nav-link {
+    border: none;
+    padding-bottom: 10px; /* Ajuste conforme necessário */
+}
+
+/* Adiciona a borda inferior apenas na aba ativa */
+.nav-tabs .nav-link.active {
+    border-bottom: 3px solid #8b008b; /* Cor e espessura da borda ativa */
+    padding-bottom: 0px; /* Reduz o espaçamento inferior */
+    margin-bottom: -1px; /* Garante alinhamento exato com a navbar */
+}
+.logos-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px; /* Espaço entre as imagens */
+}
+
+/* Ajuste no tamanho das imagens */
+.logo-cliente {
+    width: 150px; /* Ajuste para desktop */
+    height: auto;
+    margin-right: 35px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-radius 0.3s ease;
+}
+
+.logo-cliente:hover {
+    transform: scale(1.5); /* Aumenta 2x mantendo proporção */
+    z-index: 10;
+    position: relative;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3); /* Sombra ao passar o mouse */
+    border-radius: 10px; /* Bordas arredondadas ao ampliar */
+}
+#gifs {
+    width: 5%;
+}
+.rillpay {
+    width: 100%;
+    padding-right: 30px;
+    border-radius: 5px 0 0 5px;
+}
+.link-rillpay {
     text-decoration: none;
 }
 
-.add-div {
-    background-color: #3476e2;
-    cursor: pointer;
-    display: inline-block;
-    color: #FFF;
-    padding: 8px;
-    border-radius: 5px;
-    margin-right: 20px;
-    width: 80px;
+#botoes-modal {
+    width: 100%;
 }
-
-.fas.fa-plus {
-    color: #FFF;
-    margin-right: 5px;
-    margin-left: 5px;
+#doc-botao {
+    width: 100%;
 }
-
-/*Search*/
-
-.fas.fa-search {
-    position: absolute;
-    top: 43px;
-    right: 26px;
-    cursor: pointer;
+.btn-delete {
+    width: 100%;
 }
-
-.search-div {
-    position: relative;
-    padding: 0px;
-    margin-top: 15px;
-    margin-bottom: 15px;
-    margin-right: 30px;
-    display: inline-block;
+#h3-inicio1 {
+    font-size: 4vw;
+    width: 100%;
+    color: white;
+    padding-left: 7.5%;
+    font-weight: bold;
 }
-
-.data-div {
-    position: relative;
-    padding: 0px;
-    margin-top: 15px;
-    margin-bottom: 15px;
-    display: inline-block;
+.no-background {
+    background-image: unset !important;
+    background-color: #004643;
 }
-
-/* Filter*/
-
-.filter-div {
-    margin-bottom: 15px;
-    padding: 0;
+.acougue {
+    background-image: unset !important;
+    background-color: #232946;
 }
-
-#filter {
-    display: inline-block;
-    width: 200px;
-    margin-left: 10px;
+.vestuario {
+    background-image: unset !important;
+    background-color: #0092dc;
 }
-
-/*Lista de tarefas*/
-
-.list-div {
-    padding: 0;
+.armarinho {
+    background-image: unset !important;
+    background-color: #D6C1A6;
 }
-
-.task-list {
-    padding-left: 0;
+.bijuteria {
+    background-image: unset !important;
+    background-color: #E06573;
 }
-
-.task-item {
-    list-style: none;
-    font-size: 16px;
-    height: 50px;
-    padding: 0 15px;
-    padding-top: 10px;
-    border-bottom: 1px dashed #ccc;
+.auto-pecas {
+    background-image: unset !important;
+    background-color: #0f0e17;
 }
-
-.task-item.done {
-    background-color: #90ee90;
+.mat-construcoes {
+    background-image: unset !important;
+    background-color: #094067;
 }
-
-.fas.fa-trash, .fas.fa-edit, .fas.fa-check, .fas.fa-sharp.fa-solid.fa-desktop, .fas.fa-sharp.fa-solid.fa-circle-info {
-    cursor: pointer;
-    margin: 5px;
-    font-size: 20px;
-    float: right;
+.panificadora {
+    background-image: unset !important;
+    background-color: #FF8C00;
 }
-
-.fas.fa-trash {
-    color: #db1e47;
+.agronegocio {
+    background-image: unset !important;
+    background-color: #32CD32;
 }
-
-.fas.fa-edit {
-    color: #13c43f;
-}
-
-.fas.fa-sharp.fa-solid.fa-desktop {
-    color: #939;
-}
-
-.fas.fa-sharp.fa-solid.fa-circle-info {
-    color: #ffff61;
-}
-
-.fas.fa-check {
-    color: #CCC;
-}
-
-.done .fas.fa-check {
-    color: #3476e2;
-}
-
-/*Rodapé*/
-
-footer {
-    background-color: #333;
-    height: 100px;
-    margin-top: 5%;
-    border-top: 2px solid #202020;
-}
-
-footer p {
-    color: #f5f5f5;
-    text-align: center;
-    top: 50%;
-    position: relative;
-}
-
-/* Messages */
-
-ul.messages {
-    padding: 0;
-}
-
-ul.messages li {
-    list-style: none;
-}
-
-/*Paginação*/
-
-.pagination {
-    margin-bottom: 20px;
-}
-
-.step-links {
-    position: relative;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.step-links .current {
-    margin-left: 5px;
-    margin-right: 5px;
-}
-
-/*Login*/
-
-.auth-card {
-    margin-bottom: 30px;
-}
-
-#btn-login {
-    padding-left: -20%;
-    padding-right: -20%;
-}
-
-/* Register*/
-
-#btn-register {
-    padding-left: 20%;
-    padding-right: 20%;
-}
-
-.change-form-p {
-    margin-top: 30px;
-    text-align: center;
-}
-
-/*Containers do Dashboard*/
-
-.espaco-th {
-    padding-right: 200px; /* Ajuste conforme necessário para o espaçamento desejado */
-    padding-left: 100px;
-    text-align: center;
-}
-.espaco-td {
-    padding-right: 93px; /* Ajuste conforme necessário para o espaçamento desejado */
-    padding-left: auto;
-    text-align: center;
-}
-
-.container_tabela_tarefas,
-.container_tabela_aniversariantes {
-    box-sizing: border-box;
-    background-color: #DFDFDF;
-    width: 80%;
-    height: 50%;
-    border-radius: .5rem;
-    margin: 10px; /* Adicione margens para espaçamento entre as tabelas */
-}
-
-.container_tabela_tarefas {
-    margin-left: 10%; /* Adicione margem direita para espaçamento entre as tabelas */
-}
-
-.container_tabela_aniversariantes {
-    margin-left: 10%; /* Adicione margem esquerda para espaçamento entre as tabelas */
-}
-
+/* Ajustes responsivos */
 @media (max-width: 768px) {
-    .container_tabela_tarefas,
-    .container_tabela_aniversariantes {
-        width: 100%; /* Para tornar as tabelas empilhadas em dispositivos menores */
-        margin: 10px 0; /* Adicione margens para espaçamento entre as tabelas em dispositivos menores */
+    #body-inicio {
+        background-image: url('../img/post_inicioo.png');
+        background-repeat: repeat-y; /* Evita repetição */
+        background-position: top center; /* Alinha ao topo e centraliza horizontalmente */
+        background-size: cover; /* Faz a imagem cobrir a área completamente */
+        width: 100%; /* Largura total */
+        height: 100vh; /* Altura total da viewport */
+        padding: 0; /* Remove espaços internos */
+        margin: 0; /* Remove margens externas */
+        overflow-x: hidden; /* Remove qualquer rolagem */
+    }
+
+    .container-card {
+        padding: 3%; margin-left: -50px; margin-right: -50px; background-color: #A020F0;
+    }
+    #h4-inicio {
+        padding-left: 25px;
+    }
+    #h2-inicio {
+        font-size: 6vw;
+    }
+
+    #p-inicio {
+        font-size: 3vw;
+        max-width: 40%;
+        color: white;/* Ajusta a largura em telas menores */
+        margin-bottom: 125px;
+    }
+    .logo-cliente {
+        width: 250px;
+    }
+    #p1-inicio {
+        font-size: 3vw;
+        max-width: 70%;
+        color: white;
+        background-color: #4B0082;
+    }
+    #navbar-inicio {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .nav-tabs {
+        display: block;
+        text-align: left;
+    }
+
+    .dropdown-menu {
+        text-align: left;
+    }
+
+    .navbar-toggler {
+        border: none;
+        outline: none;
+    }
+    #ft-seg {
+        width: 90px; /* Ajuste menor para telas pequenas */
+    }
+    #gifs {
+        width: 5%;
     }
 }
 
-/*Modal de confirmação*/
+@media (max-width: 480px) {
+    #body-inicio {
+        background-image: url('../img/post_inicio2.png'); /* Imagem de fundo */
+        background-repeat: repeat-y; /* Evita repetição */
+        background-position: top center; /* Alinha ao topo e centraliza horizontalmente */
+        background-size: cover;
+        width: 100%; /* Ocupa toda a largura */
+        height: 100vh; /* Altura total da viewport */
+        padding: 20px; /* Espaço interno para evitar colar texto nas bordas */
+        overflow-x: hidden;
+    }
+    .logos-container {
+        display: flex;
+        flex-direction: column; /* Empilha as imagens */
+        align-items: center;
+    }
+    .logo-cliente {
+        margin-left: 30px;
+        width: 250px; /* Imagens menores no celular */
+    }
+    /* Ajusta os textos principais */
+    #h2-inicio, #h3-inicio, #h5-inicio {
+        font-size: 7vw;
+        text-align: center;
+    }
+    #h5-inicio, #h3-inicio, #h4-inicio {
+        font-size: 5vw;
+    }
+    #h5-inicio {
+        margin-left: 19%;
+        width: 125%;
+    }
+    #h3-inicio {
+        font-size: 5.9vw;
+        background-color: #1C1C1C;
+        opacity: 0.9;
+    }
+    #h3-inicio1 {
+        font-size: 5vw;
+        width: 90%;
+        color: white;
+        padding-left: 7.5%;
+        font-weight: bold;
+    }
+    .p-bt {
+        font-size: 4vw;
+    }
+    .bot-guia {
+        max-width: 50%;
+        font-size: 4vw;
+    }
+    #h3-seg {
+        font-size: 4vw;
+    }
+    .div-ini {
+        display: flex;
+        flex-direction: column; /* Organiza os itens em coluna */
+        align-items: center; /* Centraliza os itens */
+        text-align: justify; /* Garante que o texto fique centralizado */
+    }
 
-.modal.vibrate {
-    animation: vibrate 1s;
+    #foto-dispositivos {
+        width: 100%; /* Ajusta a largura da imagem proporcional à tela */
+        max-width: 600px; /* Define um limite para não ficar muito grande */
+        height: auto; /* Mantém a proporção da imagem */
+    }
+    #div-seg {
+        max-width: 100%; /* Permite que o container ocupe toda a largura necessária */
+        text-align: center; /* Centraliza os elementos */
+    }
+
+    #div-seg a {
+        display: inline-block; /* Garante que os links não fiquem desalinhados */
+        margin: 10px; /* Adiciona espaçamento entre as imagens */
+    }
+
+    #ft-seg {
+        width: 100%; /* Ajusta o tamanho das imagens */
+        height: auto; /* Mantém a proporção original */
+    }
+
+    .p-div-ini {
+        font-size: 4vw; /* Mantém a responsividade do texto */
+        margin-top: 20px; /* Espaçamento entre a imagem e o texto */
+        max-width: 90%; /* Para não ultrapassar a largura da tela */
+        opacity: 0.9;
+        background-color: #1C1C1C;
+        padding: 4%;
+
+    }
+    .container-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: auto;
+        padding: 2%;
+        text-align: justify;
+    }
+
+    .bot-guia {
+        align-self: center; /* Centraliza o botão */
+        margin-top: 20px; /* Adiciona espaçamento entre texto e botão */
+    }
+
+    /* Ajusta a div de segmentos */
+    #div-seg a img {
+        width: 170px; /* Ajusta o tamanho das imagens dos segmentos */
+        height: auto;
+        margin: 5px;
+    }
+
+    /* Ajusta a imagem de dispositivos */
+    #foto-dispositivos {
+        width: 90%;
+        display: block;
+        margin: 10px auto;
+    }
+
+    /* Ajusta os botões */
+    .bot-guia {
+        display: block;
+        width: 100%;
+        text-align: center;
+        margin: 10px auto;
+    }
+
+    #p-inicio {
+        font-size: 4vw;
+        background-color: gray;
+        max-width: 100%;
+        color: white;
+        margin-bottom: 20px;
+    }
+    #p1-inicio {
+        font-size: 4vw;
+        max-width: 100%;
+        color: white;
+        margin-right: -5px;
+        margin-top: 20px;
+        margin-bottom: 10px;
+    }
+    #navbar-inicio {
+        margin-right: -10px;
+    }
+    #div-fim {
+        font-size: 6vw;
+        width: 80%;
+    }
+    #gifs {
+        width: 20%;
+    }
 }
 
-@keyframes vibrate {
-    0% { transform: translateX(0); }
-    20% { transform: translateX(-10px); }
-    40% { transform: translateX(10px); }
-    60% { transform: translateX(-10px); }
-    80% { transform: translateX(10px); }
-    100% { transform: translateX(0); }
-}
 
-/*Faixa da paginação*/
-
-.breadcrumb {
-    background-color: #CCC;
-    padding: 1%;
-}
-
-/*Formulários*/
-
-.titulo {
-    margin-left: 20px;
-}
-
-.botoes {
-    margin-bottom: 10px;
-}
-
-.formularios {
-    margin-left: 15px; margin-right: 15px;
-}
-
-/*Messages*/
-
-ul.messages {
-    padding: 0;
-}
-
-ul.messages li {
-    list-style: none;
-}
-
-/*Listas*/
-.custom-dropdown {
-    width: 200px;  /* Defina a largura desejada */
-    /* Adicione mais estilos conforme necessário */
-}
-
-/*Tabelas*/
-
-.table-container {
-  overflow-x: auto;
-}
-
-.table-rounded {
-    border-radius: 20px 20px 0 0;
-    overflow: hidden;
-}
-
-.table-rounded thead th:first-child {
-    border-top-left-radius: 15px;
-}
-
-.table-rounded thead th:last-child {
-    border-top-right-radius: 15px;
-}
-
-.breadcrumb {
-    border: 1px solid #dee2e6;
-    border-radius: 10px;
-    padding: 10px;
-}

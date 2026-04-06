@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <title>Relatório de Tipo de Mensalidade de Empresas - Dia {{ venc }}</title>
+        <style>
+            @page { size: A4; margin: 12mm 15mm 20mm 15mm; }
+            body { font-family: "Times New Roman", Times, serif; font-size: 12px; margin: 0; }
+            table { width: 100%; border-collapse: collapse; }
+            td, th { border: 1px solid #000; padding: 5px 5px; vertical-align: middle; }
+            .no-border td { border: none; }
+            .logos td { border: none; }
+            .logo { max-width: 225px; max-height: 80px; width: auto; height: auto; }
+            .center { text-align: center; }
+            .title { font-size: 20px; font-weight: bold; padding: 6px 0; }
+            .section-title { font-weight: bold; text-align: center; border: 1px solid #000; padding: 5px; margin-top: 8px; margin-bottom: 24px; }
+            .label { font-weight: bold; }
+        </style>
+    </head>
+    <body>
+        <div class="center title">
+            RELATÓRIO DE TIPO DE MENSALIDADES DE EMPRESAS - DIA {{ venc }}
+        </div>
+        <br>
+        <table>
+            <thead>
+                <th style="background-color: gray;">ID</th>
+                <th style="background-color: gray;">Empresa</th>
+                <th style="background-color: gray;">Tipo de Mensalidade</th>
+            </thead>
+            <tbody>
+                {% for e in emp %}
+                    <tr>
+                        <td><span class="label">{{ e.id_sistema }}</span></td>
+                        <td><span class="label">{{ e.nome }}</span></td>
+                        {% if e.tipo_mensalidade == "Pix"%}
+                            <td style="background-color: #00fa9a;"><span class="label">Pix</span></td>
+                        {% else %}
+                            <td style="background-color: #fbec5d;"><span class="label">Boleto</span></td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <br>
+        <footer>
+            <span class="label">Total de Boleto: {{ total_boleto }}</span><br>
+            <span class="label">Total de PIX: {{ total_pix }}</span>
+        </footer>
+    </body>
+</html>

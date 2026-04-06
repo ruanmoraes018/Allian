@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Adicionar Título{% endblock %}
+{% block content %}
+<div class="container-xxl mt-4 bg-white rounded" style="border-radius: 50%;">
+    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'lista-titulos' %}" id="item-naveg">Títulos</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Adicionar</li>
+        </ol>
+    </nav>
+    <h1 class="titulo">Adicionar Novo Título:</h1>
+    <div class="formularios">
+        <form method="POST" id="createForm">
+            {% csrf_token %}
+            {% if form %}
+                {% if error_messages %}
+                    <div id="toast-messages" data-messages='[
+                        {"text": "{% for message in error_messages %}{{ message }}<br>{% endfor %}", "tag": "error"}
+                    ]'></div>
+                {% endif %}
+                <div class="row g-3">
+                    <div class="col-md-1" id="div_id_nr_tit">
+                        <label for="id_protocolo" class="form-label requiredField">Nr. Título</label>
+                        <input type="text" class="form-control" id="id_nr_tit" name="nr_tit" disabled="disabled">
+                    </div>
+                    <div class="col-md-2" id="div_id_situacao">
+                        <label for="id_situacao" class="form-label requiredField">Situação*</label>
+                        <select id="id_situacao" name="situacao" class="form-select" aria-label="Selecione a situação do título">
+                            <option selected value="Aberta">Aberta</option>
+                            <option value="Baixada">Baixada</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 flex-column" id="div_id_empresa_tit">
+                        <label for="id_empresa_tit" class="form-label requiredField">Cliente*</label>
+                        <select name="empresa_tit" class="select2 form-select" id="id_empresa_tit">
+                        </select>
+                    </div>
+                    <div class="col-md-2" id="div_id_dt_emi">
+                        <label for="id_dt_emi" class="form-label requiredField">Dt. Emissão*</label>
+                        <input type="text" class="form-control" id="id_dt_emi" name="dt_emi">
+                    </div>
+                    <div class="col-md-2" id="div_id_dt_venc">
+                        <label for="id_dt_venc" class="form-label requiredField">Dt. Vencimento*</label>
+                        <input type="text" class="form-control" id="id_dt_venc" name="dt_venc">
+                    </div>
+                    <div class="col-md-2" id="div_id_vl_parc">
+                        <label for="id_vl_parc" class="form-label requiredField">Valor*</label>
+                        <input type="text" style="background-color: #2E8B57; color: white; font-weight: bold;" class="form-control" id="id_vl_parc" name="vl_parc">
+                    </div>
+                    <div class="col-md-12" id="div_id_obs">
+                        <label for="id_obs" class="form-label">Observações</label>
+                        <textarea class="form-control" id="id_obs" name="obs"></textarea>
+                    </div>
+                </div>
+            {% endif %}
+            <div class="base_botao">
+                <button type="button" class="btn btn-success botoes" data-bs-toggle="modal" data-bs-target="#staticBackdrop" id="openModalBtn">Criar</button>
+                <a href="#" class="btn btn-secondary botoes" id="voltarBtn" style="margin-right: 10px;" data-bs-toggle="modal" data-bs-target="#loadingModal">Voltar</a>
+            </div>
+        </form>
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header titulo-modal">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                </div>
+                <div class="modal-body">
+                    <p>Você confirma a INCLUSÃO DO TÍTULO?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loadingModal" id="confirmBtn"><u>S</u>im</button>
+                    <button type="button" class="btn btn-secondary" id="btnRecusa" data-bs-dismiss="modal"><u>N</u>ão</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal border-0 d-flex align-items-center">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

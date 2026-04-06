@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Lista - Membros{% endblock %}
+{% block content %}
+    <div class="container-xxl mt-4 bg-white rounded">
+        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Membros</li>
+            </ol>
+        </nav>
+        <h1 class="mb-4 text-center">Listagem de Membros</h1>
+        {% if messages %}
+            <div id="django-messages" data-messages='[
+                {% for message in messages %}
+                    {"text": "{{ message|escapejs }}", "tag": "{{ message.tags }}"}
+                    {% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]'></div>
+        {% endif %}
+        <a id="add-link" href="{% url 'adicionar-membro' %}">
+            <div class="col-2 add-div" data-bs-toggle="modal" data-bs-target="#loadingModal" title="Adicionar">
+                <i class="fas fa-plus"></i>Novo
+            </div>
+        </a>
+        <form method="GET" id="search-form">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3 search-div">
+                    <label class="form-label">Filtrar por Nome:</label>
+                    <input class="form-control" type="text" name="search" id="search" placeholder="Digite o nome do membro" value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-2 search-div">
+                    <label class="form-label">Empresa:</label>
+                    <select class="form-control" id="emp" name="emp">
+                        <option value="">Selecione uma empresa</option>
+                        {% for membro in membros %}
+                            <option value="{{ membro.empresa_cliente.id }}" {% if request.GET.emp == membro.empresa_cliente.id|stringformat:"s" %}selected{% endif %}>
+                                {{ membro.empresa_cliente }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Situação:</label>
+                    <div class="d-flex">
+                        <select class="form-control" name="sit" id="situacao">
+                            <option value="Ativo" {% if request.GET.sit == 'Ativo' %}selected{% endif %}>Ativo</option>
+                            <option value="Inativo" {% if request.GET.sit == 'Inativo' %}selected{% endif %}>Inativo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Data:</label>
+                    <select class="form-control" id="usar-data" name="por_dt">
+                        <option value="Nao" {% if request.GET.por_dt == 'Nao' %}selected{% endif %}>Não</option>
+                        <option value="Sim" {% if request.GET.por_dt == 'Sim' %}selected{% endif %}>Sim</option>
+                    </select>
+                </div>
+                <div class="col-md-2 search-div">
+                    <label class="form-label">Filtrar por Data:</label>
+                    <input class="form-control" type="text" name="data" id="data" placeholder="dd/mm/yyyy" value="{{ request.GET.data }}" {% if request.GET.usar_data != 'Sim' %}disabled{% endif %}>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Reg.:</label>
+                    <select class="form-control" id="qtd_reg" name="reg">
+                        <option value="10" {% if request.GET.reg == '10' %}selected{% endif %}>10</option>
+                        <option value="20" {% if request.GET.reg == '20' %}selected{% endif %}>20</option>
+                        <option value="30" {% if request.GET.reg == '30' %}selected{% endif %}>30</option>
+                        <option value="40" {% if request.GET.reg == '40' %}selected{% endif %}>40</option>
+                        <option value="50" {% if request.GET.reg == '50' %}selected{% endif %}>50</option>
+                        <option value="todas" {% if request.GET.reg == 'todas' %}selected{% endif %}>Todas</option>
+                    </select>
+                </div>
+                <div class="col search-div d-flex justify-content-start">
+                    <button class="btn btn-secondary" title="Consultar membros" type="submit" id="data-btn" data-bs-toggle="modal" data-bs-target="#loadingModal">🔎</button>
+                </div>
+            </div>
+        </form>
+        <div class="table-container">
+            <table class="table table-bordered table-responsive-md table-rounded table-striped" id="tabelas-lista">
+                <thead thead class="table-dark">
+                    <tr>
+                        <th scope="col">Opções</th>
+                        <th scope="col" style="text-align: center; width: 7%;">Situação</th>
+                        <th scope="col" style="align-items: center;">Nome</th>
+                        <th scope="col" style="align-items: center;">Telefone</th>
+                        <th scope="col" style="align-items: center;">ID - Empresa</th>
+                        <th scope="col" style="align-items: center;">Aniversário</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for membro in membros %}
+                        <tr>
+                            {% if membro.situacao == 'Ativo' %}
+                                <td style="width: 108px;">
+                                    <span>
+                                        <i class="fas fa-trash" title="Deletar Membro" data-bs-toggle="modal" data-bs-target="#modal-{{ membro.id }}"></i>
+                                    </span>
+
+                                    <!-- Modal ÚNICO para cada membro -->
+                                    <div class="modal fade" id="modal-{{ membro.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalLabel-{{ membro.id }}" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header titulo-modal">
+                                                    <h1 class="modal-title fs-5" id="modalLabel-{{ membro.id }}">
+                                                        <i class="fa-regular fa-circle-question"></i> Confirmação!
+                                                    </h1>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Você confirma a EXCLUSÃO DO MEMBRO <strong>{{ membro.nome }}</strong>?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <a href="{% url 'deletar-membro' membro.id %}">
+                                                        <button type="button" class="btn btn-primary">
+                                                            <u>S</u>im
+                                                        </button>
+                                                    </a>
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><u>N</u>ão</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'atualizar-membro' membro.id %}"><span><i class="fas fa-edit" title="Editar" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                    <a href="{% url 'mudar-situacao-membro' membro.id %}"><span><i class="fa-solid fa-person-circle-minus" title="Inativar Membro" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                </td>
+                                <td style="text-align: center; padding: 5px;">
+                                    <div style="background-color: #2c2c2c; border-radius: 20px; color: white; margin-top: 5px;">
+                                        <strong>{{ membro.situacao }}</strong>
+                                    </div>
+                                </td>
+                                <td style="align-items: center;">{{ membro.nome }}</td>
+                                <td style="align-items: center;">{{ membro.tel }}</td>
+                                <td style="align-items: center;">{{ membro.empresa_cliente }}</td>
+                                <td style="align-items: center; width: 120px;">{{ membro.data_aniversario|slice:":5" }}</td>
+                            {% else %}
+                                <td style="width: 108px;">
+                                    <span>
+                                        <i class="fas fa-trash" title="Deletar Membro" data-bs-toggle="modal" data-bs-target="#modal-{{ membro.id }}"></i>
+                                    </span>
+
+                                    <!-- Modal ÚNICO para cada membro -->
+                                    <div class="modal fade" id="modal-{{ membro.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalLabel-{{ membro.id }}" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header titulo-modal">
+                                                    <h1 class="modal-title fs-5" id="modalLabel-{{ membro.id }}">
+                                                        <i class="fa-regular fa-circle-question"></i> Confirmação!
+                                                    </h1>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Você confirma a EXCLUSÃO DO MEMBRO <strong>{{ membro.nome }}</strong>?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <a href="{% url 'deletar-membro' membro.id %}">
+                                                        <button type="button" class="btn btn-primary">
+                                                            <u>S</u>im
+                                                        </button>
+                                                    </a>
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><u>N</u>ão</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'atualizar-membro' membro.id %}"><span><i class="fas fa-edit" title="Editar" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                    <a href="{% url 'mudar-situacao-membro' membro.id %}"><span><i class="fa-solid fa-person-circle-check" title="Ativar Membro" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                </td>
+                                <td style="text-align: center; padding: 5px;">
+                                    <div style="background-color: #800000; border-radius: 20px; color: white; padding-left: 10px; padding-right: 10px; margin-top: 5px;">
+                                        <strong>{{ membro.situacao }}</strong><br>
+                                    </div>
+                                </td>
+                                <td style="align-items: center;">{{ membro.nome }}</td>
+                                <td style="align-items: center;">{{ membro.tel }}</td>
+                                <td style="align-items: center;">{{ membro.empresa_cliente }}</td>
+                                <td style="align-items: center; width: 120px;">{{ membro.data_aniversario|slice:":5" }}</td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="me-auto" style="text-align: center;">
+                            Nenhum membro encontrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-3 text-justify">
+            <strong>Total de Clientes: {{ membros|length }}</strong>
+        </div>
+        <nav aria-label="Page navigation example" style="padding-bottom: 1px;">
+            <ul class="pagination justify-content-center">
+                {% if membros.number > 1 and membros.number > 3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="First">
+                            <span aria-hidden="true" style="color: #8b008b;">1</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% if membros.number > 4 %}
+                    <li class="page-item disabled">
+                        <a class="page-link">...</a>
+                    </li>
+                {% endif %}
+                {% for num in membros.paginator.page_range %}
+                    {% if num >= membros.number|add:'-2' and num <= membros.number|add:'2' %}
+                        {% if membros.number == num %}
+                            <li class="page-item active" aria-current="page">
+                                <span class="page-link" style="background-color: #8b008b; color: white;">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" style="color: #8b008b;" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+                {% if membros.number < membros.paginator.num_pages|add:'-3' %}
+                    <li class="page-item disabled">
+                        <a class="page-link">...</a>
+                    </li>
+                {% endif %}
+                {% if membros.number < membros.paginator.num_pages and membros.number < membros.paginator.num_pages|add:'-2' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ membros.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <span aria-hidden="true" style="color: #8b008b;">{{ membros.paginator.num_pages }}</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal border-0 d-flex align-items-center">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

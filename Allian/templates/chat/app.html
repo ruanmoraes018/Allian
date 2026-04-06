@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+        <title>WhatsApp — Allian</title>
+        <style>
+            *{box-sizing:border-box}
+            html,body{height:100%;margin:0;font-family:"Helvetica Neue", Arial, sans-serif;background:#eee}
+            a{color:inherit;text-decoration:none}
+            button{font-family:inherit}
+            .app{display:flex;height:100vh;max-height:100vh;overflow:hidden}
+            .sidebar{width:360px;background:#fff;border-right:1px solid #ddd;display:flex;flex-direction:column}
+            .main{flex:1;display:flex;flex-direction:column;background:#f0ebe7;position:relative}
+            .sb-header{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #eee;background:#075E54;color:#fff}
+            .sb-header h2{margin:0;font-size:18px;font-weight:600}
+            .sb-search{padding:10px;border-bottom:1px solid #eee;background:#f6f6f6}
+            .sb-search input{width:100%;padding:10px;border-radius:20px;border:1px solid #ddd}
+            .convo-list{overflow:auto;flex:1}
+            .convo-item{display:flex;gap:12px;padding:12px;border-bottom:1px solid #f0f0f0;align-items:center;cursor:pointer}
+            .convo-item:hover{background:#f8f8f8}
+            .convo-item.active{background:#e9f5ee}
+            .avatar{width:52px;height:52px;border-radius:50%;background:#cfcfcf;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 52px;}
+            .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+            .convo-meta{flex:1;min-width:0}
+            .convo-meta .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+            .convo-meta .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+            .convo-meta .preview{color:#666;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+            .unread-badge{background:#25D366;color:#fff;padding:4px 8px;border-radius:12px;font-size:12px;min-width:28px;text-align:center}
+            .chat-header{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #ddd;background:#f7f7f7}
+            .chat-header .left{display:flex;align-items:center;gap:12px}
+            .chat-header .avatar-lg{width:48px;height:48px;border-radius:50%;background:#cfcfcf;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+            .chat-header .title{display:flex;flex-direction:column}
+            .chat-header .title .name{font-weight:600}
+            .chat-header .title .status{font-size:12px;color:#666}
+            .chat-window{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:8px}
+            .bubble{max-width:70%;padding:10px 12px;border-radius:8px;position:relative;line-height:1.3;box-shadow:0 1px 0 rgba(0,0,0,0.05)}
+            .bubble.in{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+            .bubble.out{background:#dcf8c6;align-self:flex-end;border-bottom-right-radius:4px}
+            .bubble .text{word-break:break-word}
+            .bubble .meta{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:6px}
+            .bubble .time{font-size:11px;color:#666}
+            .bubble .tick{font-size:12px;color:#666;opacity:.85;line-height:1}
+            .bubble .tick.read{color:#34B7F1;opacity:1}
+            .bubble.failed{opacity:.65}
+            .bubble.failed .tick{color:#c0392b;opacity:1}
+            .bubble img.preview{max-width:280px;border-radius:6px;display:block}
+            .file-link{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid rgba(0,0,0,.08);padding:8px 10px;border-radius:10px}
+            .file-link .badge{font-size:12px;background:#eee;padding:2px 6px;border-radius:8px}
+            .composer{display:flex;gap:10px;padding:10px;border-top:1px solid #ddd;align-items:flex-end;background:#fff;position:relative}
+            .icon-btn{border:none;background:transparent;cursor:pointer;padding:8px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+            .icon-btn:hover{background:#f3f3f3}
+            .icon-btn svg{width:22px;height:22px;opacity:0.85}
+            .send-btn{background:#25D366;color:#fff;padding:10px 14px;border-radius:18px;border:none;cursor:pointer}
+            .send-btn:hover{filter:brightness(0.98)}
+             textarea#inputText{flex:1;resize:none;border-radius:18px;padding:10px 12px;border:1px solid #ddd;font-size:14px;max-height:120px;overflow:auto;outline:none}
+            textarea#inputText:focus{border-color:#b9e7c8;box-shadow:0 0 0 3px rgba(37,211,102,.12)}
+            .file-input{display:none}
+            .emoji-picker{position:absolute;bottom:62px;right:90px;background:#fff;border:1px solid #ddd;padding:8px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.12);display:none;max-width:360px;z-index:90;transform:translateY(8px);opacity:0;transition:all .18s ease;pointer-events:none;}
+            .emoji-picker.open{display:block;transform:translateY(0);opacity:1;pointer-events:auto}
+            .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:220px;overflow:auto;padding:6px}
+            .emoji-item{cursor:pointer;padding:6px;font-size:20px;text-align:center;border-radius:10px}
+            .emoji-item:hover{background:#f4f4f4}
+            .attach-menu{position:absolute;bottom:62px;left:14px;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.12);padding:6px;width:220px;transform:translateY(10px) scale(0.98);opacity:0;pointer-events:none;transition:all .18s ease;z-index:95;}
+            .attach-menu.open{transform:translateY(0) scale(1);opacity:1;pointer-events:auto}
+            .attach-item{width:100%;text-align:left;border:none;background:transparent;padding:10px 10px;border-radius:10px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:10px;}
+            .attach-item:hover{background:#f5f5f5}
+            .attach-item .i{width:28px;height:28px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#f2f2f2}
+            .bubble .tick{font-weight: 800;-webkit-text-stroke: .35px currentColor;text-shadow:0.35px 0 currentColor,-0.35px 0 currentColor,0 0.35px currentColor,0 -0.35px currentColor;}
+            .bubble .tick.read{ -webkit-text-stroke: .35px currentColor; }
+            @media (max-width:900px){.sidebar{width:100%;position:absolute;z-index:120;left:0;top:0;bottom:0;display:none} .sidebar.open{display:flex} .main{margin-left:0} }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <div class="sidebar" id="sidebar">
+                <div class="sb-header"><h2>WhatsAllian</h2><a class="sb-header" href="https://allian.pythonanywhere.com/"><h2>Dashboard</h2></a></div>
+                <div class="sb-search"><input id="searchInput" placeholder="Buscar por número ou nome..." /></div>
+                <div class="convo-list" id="convoList"></div>
+            </div>
+            <div class="main">
+                <div class="chat-header" id="chatHeader">
+                    <div class="left">
+                        <div class="avatar-lg" id="chatAvatar">A</div>
+                        <div class="title">
+                            <div class="name" id="chatName">Selecione uma conversa</div>
+                            <div class="status" id="chatStatus">Conectado</div>
+                        </div>
+                    </div>
+                    <div style="margin-left:auto;padding-right:16px"></div>
+                </div>
+                <div class="chat-window" id="chatWindow">
+                    <div style="color:#666;text-align:center;margin-top:30px">Nenhuma conversa selecionada — clique à esquerda ou pesquise.</div>
+                </div>
+                <div class="emoji-picker" id="emojiPicker">
+                    <div class="emoji-grid" id="emojiGrid"></div>
+                </div>
+                <div class="composer" id="composer">
+                    <button type="button" class="icon-btn" id="btnAttach" title="Anexar">
+                        <i class="fa-solid fa-paperclip" style="font-size: 20px;"></i>
+                    </button>
+                    <div class="attach-menu" id="attachMenu">
+                        <button type="button" class="attach-item" data-kind="media"><span class="i"><i class="fa-solid fa-camera" style="font-size: 20px;"></i></span> Foto / Vídeo</button>
+                        <button type="button" class="attach-item" data-kind="doc"><span class="i"><i class="fa-regular fa-file-lines" style="font-size: 20px;"></i></span> Documentos</button>
+                    </div>
+                    <input type="file" id="fileInput" class="file-input" />
+                    <button type="button" class="icon-btn" id="btnEmoji" title="Emoji">
+                        <i class="fa-regular fa-face-grin" style="font-size: 20px;"></i>
+                    </button>
+                    <textarea id="inputText" rows="1" placeholder="Digite uma mensagem"></textarea>
+                    <button id="btnSend" class="send-btn" type="button"><i class="fa-regular fa-paper-plane" style="font-size: 20px;"></i></button>
+                </div>
+            </div>
+        </div>
+        <script src="https://kit.fontawesome.com/174907db71.js" crossorigin="anonymous"></script>
+        <script>
+            const POLL_MESSAGES_MS = 3000;   // novas msgs
+            const POLL_STATUS_MS   = 2500;   // status delta (ticks)
+            const POLL_INBOX_MS    = 10000;  // sidebar (leve)
+            let currentChat = null;
+            let currentChatName = '';
+            let selectedConvoEl = null;
+            let pollMessagesTimer = null;
+            let pollStatusTimer   = null;
+            let pollInboxTimer    = null;
+            let pollChatInfoTimer = null;
+            const POLL_CHATINFO_MS = 15000;
+            let statusSince = null; // cursor ISO p/ status_delta
+            let lastMarkReadAt = 0;
+            const MARKREAD_DEBOUNCE_MS = 900;
+            function el(q){return document.querySelector(q)}
+            function els(q){return Array.from(document.querySelectorAll(q))}
+            function formatDateTimeSmart(dateInput){
+                if(!dateInput) return '';
+                const date = new Date(dateInput);
+                const now = new Date();
+                const isSameDay = date.getDate()===now.getDate() && date.getMonth()===now.getMonth() && date.getFullYear()===now.getFullYear();
+                const yesterday = new Date(); yesterday.setDate(now.getDate()-1);
+                const isYesterday = date.getDate()===yesterday.getDate() && date.getMonth()===yesterday.getMonth() && date.getFullYear()===yesterday.getFullYear();
+                const diffDays = Math.floor((now-date)/(1000*60*60*24));
+                const time = date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+                if(isSameDay) return time;
+                if(isYesterday) return `Ontem ${time}`;
+                if(diffDays < 7) return date.toLocaleDateString('pt-BR',{weekday:'long'}) + ' ' + time;
+                return date.toLocaleDateString('pt-BR') + ' ' + time;
+            }
+            function escapeHtml(s){
+                if(!s) return '';
+                return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+            }
+            function getCookie(name){
+                const v = document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');
+                return v ? v.pop() : '';
+            }
+            function safeJson(res){
+                return res.json().catch(()=> ({}));
+            }
+            function lastRenderedId(){
+                const msgs = el('#chatWindow').querySelectorAll('.bubble[data-id]');
+                if(!msgs.length) return 0;
+                for(let i=msgs.length-1;i>=0;i--){
+                    const id = msgs[i].dataset.id;
+                    const n = Number(id);
+                    if(Number.isFinite(n) && n>0) return n;
+                }
+                return 0;
+            }
+            function tickHtmlForStatus(status){
+                if(status === 'pending')   return `<span class="tick"><i class="fa-regular fa-clock"></i></span>`;
+                if(status === 'sent')      return `<span class="tick"><i class="fa-solid fa-check"></i></span>`;
+                if(status === 'delivered') return `<span class="tick"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span>`;
+                if(status === 'read')      return `<span class="tick read"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check"></i></span>`;
+                if(status === 'failed')    return `<span class="tick"><i class="fa-regular fa-triangle-exclamation"></i></span>`;
+                return `<span class="tick"></span>`;
+            }
+            function updateBubbleStatus(bubbleEl, newStatus){
+                if(!bubbleEl) return;
+                bubbleEl.dataset.status = newStatus || '';
+                if(newStatus === 'failed') bubbleEl.classList.add('failed');
+                else bubbleEl.classList.remove('failed');
+                const tickHost = bubbleEl.querySelector('[data-tick-host]');
+                if(tickHost){
+                    tickHost.innerHTML = tickHtmlForStatus(newStatus);
+                }
+            }
+            function isChatVisibleAndAtBottom(){
+                if(!currentChat) return false;
+                if(document.hidden) return false;
+                const cw = el('#chatWindow');
+                return (cw.scrollTop + cw.clientHeight + 40) >= cw.scrollHeight;
+            }
+            async function ensureRead(numero){
+                if(!numero) return;
+                const now = Date.now();
+                if(now - lastMarkReadAt < MARKREAD_DEBOUNCE_MS) return;
+                lastMarkReadAt = now;
+                try{
+                    await fetch(`/api/inbox/${numero}/mark_read/`, {
+                        method:'POST', headers:{ 'X-CSRFToken': getCookie('csrftoken') }
+                    });
+                    fetchConversations(el('#searchInput').value.trim());
+                }catch(e){ console.error('markRead', e); }
+            }
+            document.addEventListener('visibilitychange', ()=>{
+                if(!document.hidden && currentChat && isChatVisibleAndAtBottom()){
+                    ensureRead(currentChat);
+                }
+            });
+            el('#chatWindow').addEventListener('scroll', ()=>{
+                if(currentChat && isChatVisibleAndAtBottom()){
+                    ensureRead(currentChat);
+                }
+            });
+            async function fetchConversations(q=''){
+                try{
+                    const res = await fetch(`/api/inbox/?q=${encodeURIComponent(q)}`);
+                    const data = await safeJson(res);
+                    renderConversations(data.conversas || []);
+                }catch(e){ console.error('fetchConvos',e) }
+            }
+            function iconForTipo(tipo){
+                if(tipo === 'image') return '<i class="fa-solid fa-camera"></i>';
+                if(tipo === 'video') return '<i class="fa-solid fa-video"></i>';
+                if(tipo === 'audio') return '<i class="fa-solid fa-music"></i>';
+                if(tipo === 'document') return '<i class="fa-regular fa-file-lines"></i>';
+                return '';
+            }
+            function renderConversations(list){
+                const container = el('#convoList');
+                container.innerHTML = '';
+                if(!list.length){
+                    container.innerHTML = '<div style="padding:18px;color:#777;text-align:center">Sem conversas</div>';
+                    return;
+                }
+                list.forEach(c=>{
+                    const a = document.createElement('a');
+                    a.className = 'convo-item';
+                    a.dataset.numero = c.numero;
+                    const lastTimeShort = c.last_time ? new Date(c.last_time).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '';
+                    const avatarSrc = c.foto ? c.foto : '/static/img/avatar.png';
+                    const previewHtml = c.last_tipo && c.last_tipo !== 'text' ? `${iconForTipo(c.last_tipo)} <span>${escapeHtml(c.last_text || '')}</span>` : `${escapeHtml(c.last_text || '')}`;
+                    a.innerHTML = `
+                        <div class="avatar" style="overflow:hidden">
+                            <img src="${avatarSrc}" alt="avatar" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:block" />
+                        </div>
+                        <div class="convo-meta">
+                            <div class="top">
+                                <div class="name">${escapeHtml(c.nome || c.numero)}</div>
+                                <div style="font-size:12px;color:#888;white-space:nowrap">${lastTimeShort}</div>
+                            </div>
+                            <div class="preview">${previewHtml}</div>
+                        </div>
+                        ${c.unread && c.unread>0 ? `<div class="unread-badge">${c.unread}</div>` : ``}
+                    `;
+                    a.addEventListener('click', (ev)=>{
+                        ev.preventDefault();
+                        openChat(c.numero, c.nome || c.numero, a);
+                    });
+                    if(currentChat && c.numero === currentChat){
+                        a.classList.add('active');
+                        selectedConvoEl = a;
+                    }
+                    container.appendChild(a);
+                });
+            }
+            function stopPollers(){
+                if(pollMessagesTimer) clearTimeout(pollMessagesTimer);
+                if(pollStatusTimer) clearTimeout(pollStatusTimer);
+                if(pollInboxTimer) clearTimeout(pollInboxTimer);
+                if(pollChatInfoTimer) clearTimeout(pollChatInfoTimer);
+                pollMessagesTimer = pollStatusTimer = pollInboxTimer = pollChatInfoTimer = null;
+            }
+            function focusComposer(){
+                const input = el('#inputText');
+                if(input){
+                    input.focus({preventScroll:true});
+                    const v = input.value;
+                    input.setSelectionRange(v.length, v.length);
+                }
+            }
+            async function loadChatInfo(numero){
+                if(!numero) return;
+                try{
+                    const res = await fetch(`/api/chat/${numero}/info/`);
+                    const data = await safeJson(res);
+                    if(data.foto){
+                        el('#chatAvatar').innerHTML = `<img src="${data.foto}" style="width:48px;height:48px;border-radius:50%;object-fit:cover">`;
+                    } else {
+                        el('#chatAvatar').innerHTML = `<img src="/static/img/avatar.png" style="width:48px;height:48px;border-radius:50%;object-fit:cover">`;
+                    }
+                    if(data.ultimo_acesso){
+                        const date = new Date(data.ultimo_acesso);
+                        const now = new Date();
+                        const isToday = date.toDateString() === now.toDateString();
+                        const yesterday = new Date();
+                        yesterday.setDate(now.getDate() - 1);
+                        const isYesterday = date.toDateString() === yesterday.toDateString();
+                        let texto = '';
+                        if(isToday){
+                            texto = '<i class="fa-solid fa-circle" style="color: green;"></i> Ativo hoje às ' + date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+                        } else if(isYesterday){
+                            texto = '<i class="fa-solid fa-circle" style="color: gray;"></i> Visto ontem às ' + date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+                        } else {
+                            texto = '<i class="fa-solid fa-circle" style="color: gray;"></i> Visto em ' + date.toLocaleDateString('pt-BR') + ' às ' + date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+                        }
+                        el('#chatStatus').innerHTML = texto;
+                    } else {
+                        el('#chatStatus').innerHTML = 'Sem atividade recente';
+                    }
+                }catch(e){
+                    console.error("Erro loadChatInfo:", e);
+                }
+            }
+            function openChat(numero, nome, clickedEl=null){
+                stopPollers();
+                statusSince = null;
+                currentChat = numero;
+                currentChatName = nome || numero;
+                if(selectedConvoEl) selectedConvoEl.classList.remove('active');
+                if(clickedEl){
+                    clickedEl.classList.add('active');
+                    selectedConvoEl = clickedEl;
+                }
+                el('#chatName').innerText = currentChatName;
+                el('#chatAvatar').innerHTML = (currentChatName || numero).slice(0,1).toUpperCase();
+                el('#chatWindow').innerHTML = '';
+                loadChatInfo(numero);
+                loadMessages(numero, 0).then(()=>{
+                    ensureRead(numero);
+                    focusComposer();
+                });
+              startPollers();
+            }
+            async function loadMessages(numero, after_id=0){
+                try{
+                    const res = await fetch(`/api/chat/${numero}/messages/?after_id=${after_id}`);
+                    const data = await safeJson(res);
+                    if (Array.isArray(data.mensagens) && data.mensagens.length) {
+                        renderMessages(data.mensagens);
+                        const hasIncoming = data.mensagens.some(m => m.direcao === 'recebido');
+                        if (hasIncoming && currentChat === numero) {
+                            loadChatInfo(numero); // 🔥 atualiza status "Ativo/Visto" na hora
+                        }
+                        if (currentChat === numero && hasIncoming && isChatVisibleAndAtBottom()) {
+                            ensureRead(numero);
+                        }
+                    } else if(after_id===0){
+                        el('#chatWindow').innerHTML = '<div style="text-align:center;color:#777;margin-top:30px">Inicie a conversa por aqui.</div>';
+                    }
+                }catch(e){ console.error('loadMessages', e); }
+            }
+            function buildMessageBody(m){
+                let htmlText = '';
+                if(m.tipo === 'text'){
+                    htmlText = `<div class="text">${escapeHtml(m.texto || '')}</div>`;
+                } else if(m.tipo === 'image'){
+                    htmlText = m.arquivo_url ? `<div><img class="preview" src="${m.arquivo_url}" alt="imagem" /></div>` : `<div class="text"><i class="fa-solid fa-camera" style="font-size: 20px;"></i> Foto</div>`;
+                } else if(m.tipo === 'video'){
+                    htmlText = m.arquivo_url ? `<div><a class="file-link" href="${m.arquivo_url}" target="_blank"><span class="badge"><i class="fa-solid fa-video" style="font-size: 20px;"></i></span> Abrir vídeo</a></div>` : `<div class="text"><i class="fa-solid fa-video" style="font-size: 20px;"></i> Vídeo</div>`;
+                } else if(m.tipo === 'audio'){
+                  htmlText = m.arquivo_url ? `<div><a class="file-link" href="${m.arquivo_url}" target="_blank"><span class="badge"><i class="fa-solid fa-music" style="font-size: 20px;"></i></span> Abrir áudio</a></div>` : `<div class="text"><i class="fa-solid fa-music" style="font-size: 20px;"></i> Áudio</div>`;
+                } else if(m.tipo === 'document'){
+                    if(m.arquivo_url){
+                        const fname = (m.arquivo_url.split('/').pop() || 'Documento');
+                        htmlText = `<div><a class="file-link" href="${m.arquivo_url}" target="_blank"><span class="badge"><i class="fa-regular fa-file-lines" style="font-size: 20px;"></i></span> ${escapeHtml(fname)}</a></div>`;
+                    } else {
+                        htmlText = `<div class="text"><i class="fa-regular fa-file-lines" style="font-size: 20px;"></i> Documento</div>`;
+                    }
+                } else {
+                    htmlText = `<div class="text">[${escapeHtml(m.tipo)}]</div>`;
+                }
+                const isIn = (m.direcao === 'recebido');
+                htmlText += `
+                    <div class="meta">
+                        <span class="time">${formatDateTimeSmart(m.criado_em)}</span>
+                        ${!isIn ? `<span data-tick-host>${tickHtmlForStatus(m.status)}</span>` : ``}
+                    </div>
+                `;
+                return htmlText;
+            }
+            function renderMessages(items){
+                const container = el('#chatWindow');
+                const shouldAutoScroll = (container.scrollTop + container.clientHeight + 40) >= container.scrollHeight;
+                items.forEach(m=>{
+                    const existing = container.querySelector(`.bubble[data-id="${m.id}"]`);
+                    if(existing){
+                        if(m.direcao === 'enviado'){
+                            updateBubbleStatus(existing, m.status);
+                        }
+                        return;
+                    }
+                    const div = document.createElement('div');
+                    const isIn = (m.direcao === 'recebido');
+                    div.className = 'bubble ' + (isIn ? 'in' : 'out');
+                    div.dataset.id = m.id;
+                    div.dataset.status = m.status || '';
+                    if(m.status === 'failed') div.classList.add('failed');
+                    div.innerHTML = buildMessageBody(m);
+                    container.appendChild(div);
+                });
+                if(shouldAutoScroll){
+                    container.scrollTop = container.scrollHeight;
+                }
+            }
+            async function pollStatusDelta(){
+                if(!currentChat) return;
+                const since = statusSince ? `?since=${encodeURIComponent(statusSince)}` : '';
+                try{
+                    const res = await fetch(`/api/chat/${currentChat}/status_delta/${since}`);
+                    const data = await safeJson(res);
+                    if(data && Array.isArray(data.updates)){
+                        data.updates.forEach(u=>{
+                            const bubble = document.querySelector(`.bubble[data-id="${u.id}"]`);
+                            if(bubble) updateBubbleStatus(bubble, u.status);
+                        });
+                    }
+                    if(data && data.next_since) statusSince = data.next_since;
+                    else if(data && data.server_time) statusSince = data.server_time;
+                }catch(e){
+                    console.error('status_delta', e);
+                }
+            }
+            function startPollers(){
+                const pollMessages = async ()=>{
+                    if(!currentChat) return;
+                    const after = lastRenderedId();
+                    await loadMessages(currentChat, after);
+                    pollMessagesTimer = setTimeout(pollMessages, POLL_MESSAGES_MS);
+                };
+                const pollStatus = async ()=>{
+                    if(!currentChat) return;
+                    await pollStatusDelta();
+                    pollStatusTimer = setTimeout(pollStatus, POLL_STATUS_MS);
+                };
+                const pollInbox = async ()=>{
+                    await fetchConversations(el('#searchInput').value.trim());
+                    pollInboxTimer = setTimeout(pollInbox, POLL_INBOX_MS);
+                };
+                const pollChatInfo = async ()=>{
+                    if(!currentChat) return;
+                    await loadChatInfo(currentChat);
+                    pollChatInfoTimer = setTimeout(pollChatInfo, POLL_CHATINFO_MS);
+                };
+                pollMessages();
+                pollStatus();
+                pollInbox();
+                pollChatInfo(); // 🔥 novo
+            }
+            async function sendMessage(text){
+                if(!currentChat) return;
+                const tempId = 'temp-' + Date.now();
+                renderMessages([{id: tempId, direcao: 'enviado', tipo: 'text', texto: text, criado_em: new Date(), status: 'pending'}]);
+                try{
+                    const resp = await fetch(`/api/chat/${currentChat}/send/`, {
+                        method:'POST',
+                        headers:{'Content-Type':'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+                        body: JSON.stringify({ texto: text, temp_id: tempId })
+                    });
+                    const j = await safeJson(resp);
+                        if(resp.ok && j.message_id){
+                            const bubble = document.querySelector(`.bubble[data-id="${tempId}"]`);
+                            if(bubble){
+                                bubble.dataset.id = j.message_id;
+                                updateBubbleStatus(bubble, j.status || 'sent');
+                            }
+                            fetchConversations(el('#searchInput').value.trim());
+                            pollStatusDelta();
+                        } else {
+                            const bubble = document.querySelector(`.bubble[data-id="${tempId}"]`);
+                            if(bubble) updateBubbleStatus(bubble, 'failed');
+                            console.error('send error', j);
+                        }
+                }catch(e){
+                    console.error('send exception', e);
+                    const bubble = document.querySelector(`.bubble[data-id="${tempId}"]`);
+                    if(bubble) updateBubbleStatus(bubble, 'failed');
+                }
+            }
+            async function uploadFile(file){
+                if(!currentChat) return;
+                const fd = new FormData();
+                fd.append('file', file);
+                const resp = await fetch(`/api/chat/${currentChat}/upload_media/`, {
+                    method:'POST',
+                    headers:{ 'X-CSRFToken': getCookie('csrftoken') },
+                    body: fd
+                });
+                return safeJson(resp);
+            }
+            const inputText = el('#inputText');
+            const btnSend = el('#btnSend');
+            const searchInput = el('#searchInput');
+            const emojiPicker = el('#emojiPicker');
+            const emojiGrid = el('#emojiGrid');
+            searchInput.addEventListener('input', (e)=> fetchConversations(e.target.value.trim()));
+            inputText.addEventListener('keydown', async (e)=>{
+                if(e.key === 'Enter' && !e.shiftKey){
+                    e.preventDefault();
+                    const txt = inputText.value.trim();
+                    if(!txt) return;
+                    await sendMessage(txt);
+                    inputText.value = '';
+                    inputText.style.height = 'auto';
+                    focusComposer();
+                }
+            });
+            inputText.addEventListener('input', ()=>{
+                inputText.style.height = 'auto';
+                inputText.style.height = Math.min(inputText.scrollHeight, 120) + 'px';
+            });
+            btnSend.addEventListener('click', async ()=>{
+                const txt = inputText.value.trim();
+                if(!txt) return;
+                await sendMessage(txt);
+                inputText.value = '';
+                inputText.style.height = 'auto';
+                focusComposer();
+            });
+            const emojis = ['😀','😁','😂','🤣','😊','😍','😘','😜','🤔','😎','😢','😭','😡','👍','👎','👏','🙏','🎉','❤️','🔥','🤖','🌟','💡','🎁','✨','💬','📌','✅','❌'];
+            function insertAtCursor(textarea, text) {
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                const val = textarea.value;
+                textarea.value = val.substring(0, start) + text + val.substring(end);
+                textarea.selectionStart = textarea.selectionEnd = start + text.length;
+                textarea.dispatchEvent(new Event('input'));
+            }
+            function buildEmojiGrid(){
+                emojiGrid.innerHTML = '';
+                emojis.forEach(e=>{
+                    const b = document.createElement('div');
+                    b.className = 'emoji-item';
+                    b.textContent = e;
+                    b.addEventListener('click', ()=> {
+                        insertAtCursor(inputText, e);
+                        closeEmoji();
+                        focusComposer();
+                    });
+                    emojiGrid.appendChild(b);
+                });
+            }
+            function openEmoji(){ buildEmojiGrid(); emojiPicker.classList.add('open'); }
+            function closeEmoji(){ emojiPicker.classList.remove('open'); }
+            el('#btnEmoji').addEventListener('click', ()=>{
+                if(emojiPicker.classList.contains('open')) closeEmoji();
+                else openEmoji();
+            });
+            const btnAttach = el('#btnAttach');
+            const attachMenu = el('#attachMenu');
+            const fileInput = el('#fileInput');
+            function openAttach(){ attachMenu.classList.add('open'); }
+            function closeAttach(){ attachMenu.classList.remove('open'); }
+            btnAttach.addEventListener('click', ()=>{
+                if(attachMenu.classList.contains('open')) closeAttach();
+                else openAttach();
+            });
+            document.addEventListener('click', (e)=>{
+                const clickedAttach = attachMenu.contains(e.target) || btnAttach.contains(e.target);
+                const clickedEmoji  = emojiPicker.contains(e.target) || el('#btnEmoji').contains(e.target);
+                if(!clickedAttach) closeAttach();
+                if(!clickedEmoji) closeEmoji();
+            });
+            els('.attach-item').forEach(btn=>{
+                btn.addEventListener('click', ()=>{
+                    const kind = btn.dataset.kind;
+                    if(kind === 'media') fileInput.accept = 'image/*,video/*';
+                    else fileInput.accept = '.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+                    closeAttach();
+                    fileInput.click();
+                });
+            });
+            fileInput.addEventListener('change', async (ev)=>{
+                const files = Array.from(ev.target.files || []);
+                if(!files.length) return;
+                for (const f of files) {
+                    const mime = (f.type || '');
+                    const tipo = mime.startsWith('video/') ? 'video' : (mime.startsWith('image/') ? 'image' : 'document');
+                    const tempId = 'temp-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+                    renderMessages([{id: tempId, direcao:'enviado', tipo: tipo, texto:'', criado_em:new Date(), arquivo_url:'', status:'pending'}]);
+                    try{
+                        const res = await uploadFile(f);
+                        if(res && res.message_id){
+                            const bubble = document.querySelector(`.bubble[data-id="${tempId}"]`);
+                            if(bubble){
+                                bubble.dataset.id = res.message_id;
+                                updateBubbleStatus(bubble, res.msg_status || res.status || 'sent');
+                                if(res.arquivo_url){
+                                    const tipoFinal = res.tipo || tipo;
+                                    bubble.innerHTML = buildMessageBody({id: res.message_id, direcao: 'enviado', tipo: tipoFinal, texto: '', criado_em: new Date(), arquivo_url: res.arquivo_url, status: res.msg_status || res.status || 'sent'});
+                                }
+                            }
+
+                            await pollStatusDelta();
+                            fetchConversations(searchInput.value.trim());
+                        } else {
+                            const bubble = document.querySelector(`.bubble[data-id="${tempId}"]`);
+                            if(bubble) updateBubbleStatus(bubble, 'failed');
+                            console.error('upload failed', res);
+                        }
+                    }catch(e){
+                        const bubble = document.querySelector(`.bubble[data-id="${tempId}"]`);
+                        if(bubble) updateBubbleStatus(bubble, 'failed');
+                        console.error('upload exception', e);
+                    }
+                }
+                fileInput.value = '';
+            });
+            const chatWindow = el('#chatWindow');
+            chatWindow.addEventListener('dragover', (e)=>{ e.preventDefault(); });
+            chatWindow.addEventListener('drop', async (e)=>{
+                e.preventDefault();
+                if(!currentChat) return;
+                const files = Array.from(e.dataTransfer?.files || []);
+                if(!files.length) return;
+                for (const f of files) {
+                    const res = await uploadFile(f);
+                }
+            });
+            document.addEventListener('paste', async (e)=>{
+                if(!currentChat) return;
+                const items = Array.from(e.clipboardData?.items || []);
+                const fileItem = items.find(i => i.kind === 'file');
+                if(!fileItem) return;
+                const f = fileItem.getAsFile();
+                if(!f) return;
+                await uploadFile(f);
+                await loadMessages(currentChat, lastRenderedId());
+                await pollStatusDelta();
+                fetchConversations(searchInput.value.trim());
+            });
+            fetchConversations();
+        </script>
+    </body>
+</html>

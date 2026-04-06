@@ -1,0 +1,129 @@
+{% extends 'guia.html' %}
+{% load static %}
+{% block title %}Guia - Vestuários{% endblock %}
+{% block content %}
+    <body class="vestuario">
+        <h2 id="h2-inicio" style="color: #b8c1ec;">Sistema de Gestão ideal para Vestuários</h2>
+
+        <div id="carouselExampleInterval" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item active" data-bs-interval="3000">
+                    <img class="d-block w-50" style="display: block; margin: auto; width: 50%;" src="https://duasdesign.com/cdn/shop/files/loja_de_roupas_recife.jpg?v=1629824820&width=3572">
+                </div>
+                <div class="carousel-item" data-bs-interval="3000">
+                    <img class="d-block w-50" style="display: block; margin: auto; width: 50%;" src="https://lh5.googleusercontent.com/proxy/1t-gCEzU6fAV2AZkulLXfBbmy1A70x3TI0Rnv_Zv4V0VVOFkG_vgTJkpytuW8lX5CZhIzMJDDATuXX2d-P2z4OmbSrj9v7pjeujUQbE-VdtDaRdEArWupIkdu5OvpR99dkrt">
+                </div>
+                <div class="carousel-item" data-bs-interval="3000">
+                    <img class="d-block w-50" style="display: block; margin: auto; width: 50%;" src="https://i.pinimg.com/736x/78/4d/79/784d7941ab9369b897e9fb731b667046.jpg">
+                </div>
+                <div class="carousel-item" data-bs-interval="3000">
+                    <img class="d-block w-50" style="display: block; margin: auto; width: 50%;" src="https://dicasdeamsterda.com.br/wp-content/uploads/sites/6/2015/08/2.png">
+                </div>
+                <div class="carousel-item" data-bs-interval="3000">
+                    <img class="d-block w-50" style="display: block; margin: auto; width: 50%;" src="https://www.comprarroupasatacado.com.br/blog/wp-content/uploads/2022/12/5-passos-para-diferenciar-sua-loja-de-roupas-da-concorrencia.webp">
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleInterval" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleInterval" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+        <div class="card" id="p-inicio">
+            <div class="card-body" style="color: #b8c1ec;">
+                Temos um sistema pronto para sua loja de Roupas. Controle a entrada de peças, realize a devolução/troca de produtos com praticidade e aumente a produtividade no seu ambiente de negócio!
+            </div>
+        </div>
+        <img src="https://phibo.com.br/wp-content/uploads/como-atender-cliente-em-loja-de-roupa-com-eficiencia.jpg" id="logo-sobre" style="border-radius: 20px; width: 27.5%;" class="d-inline">
+        <h3 id="h3-inicio" style="color: #b8c1ec;">Automatização com a Allian</h3>
+        <div id="p1-inicio" style="margin-top: 0; background-color: #78866b; color: #121629;">
+            <p>
+                A Allian é uma empresa focada em atendimento otimizado e especialista em soluções de gerenciamento em Lojas de Vestuário na região. Com o software da Rillsoft Sistemas, potencializamos seu crescimento através de inovação e estratégia, transformando <strong>Gestão</strong> em <strong>Resultados</strong>.
+            </p>
+        </div>
+        <div class="container-card" style="background-color: #228b22;">
+            <h4 id="h4-inicio" style="color: #b8c1ec;">Estamos disponíveis em horário comercial, com uma equipe capacitada para ajudá-lo no setor de açougues. Onde quer que você esteja, estamos prontos para atendê-lo!</h4>
+            <button type="button" class="btn bot-guia" style="background-color: #ff6347; margin-right: 10px;" data-bs-toggle="modal" data-bs-target="#exampleModal" data-bs-whatever="@mdo">Demonstração Grátis</button>
+        </div>
+        <div class="container-card" style="padding: 3%; margin-left: -50px; margin-right: -50px; background-color: transparent; color: #b8c1ec;">
+            <h3 id="h3-inicio1" style="color: #b8c1ec;">Temos uma Plataforma de Gestão Completa para Vestuários.</h3>
+        </div>
+        <div class="div-ini">
+            <p class="p-div-ini" style="color: #b8c1ec;">Com a ALLIAN, seu negócio é automatizado com cadastro de produtos, geração de etiquetas personalizadas, fácil ajuste de estoque, operações de vendas a vista e a prazo no PDV e muito mais!</p>
+            <img src="{% static 'img/dispositivos.png' %}" id="foto-dispositivos" class="d-inline">
+        </div>
+        <h5 class="p-bt" style="color: #b8c1ec;">Quer um sistema ideal para sua Loja de Roupas?</h5> <button type="button" class="btn bot-guia" style="background-color: #ff6347;" data-bs-toggle="modal" data-bs-target="#exampleModal" data-bs-whatever="@mdo">Clique aqui!</button>
+        <hr class="border border-light border-1 opacity-75">
+        <div id="div-seg">
+            <h3 id="h3-seg" style="color: #b8c1ec;">Estamos Atuando em Diversos Segmentos</h3><br>
+            <h5 style="font-family: Impact; font-size: 2vw; color: #b8c1ec;">A Allian pode te ajudar! Qual seu ramo de atuação?</h5>
+            <a href="{% url 'supe' %}" target="_blank"><img src="{% static 'img/1.png' %}" class="figure-img img-fluid rounded" alt="Supermercados" id="ft-seg"></a>
+            <a href="{% url 'acou' %}" target="_blank"><img src="{% static 'img/2.png' %}" class="figure-img img-fluid rounded" alt="Açougues" id="ft-seg"></a>
+            <!--<a href="{% url 'vest' %}" target="_blank"><img src="{% static 'img/3.png' %}" class="figure-img img-fluid rounded float-center" alt="Vestuários" id="ft-seg"></a>-->
+            <a href="{% url 'arma' %}" target="_blank"><img src="{% static 'img/4.png' %}" class="figure-img img-fluid rounded" alt="Armarinhos" id="ft-seg"></a>
+            <a href="{% url 'biju' %}" target="_blank"><img src="{% static 'img/5.png' %}" class="figure-img img-fluid rounded" alt="Bijuterias" id="ft-seg"></a>
+            <a href="{% url 'auto' %}" target="_blank"><img src="{% static 'img/6.png' %}" class="figure-img img-fluid rounded" alt="Auto Peças" id="ft-seg"></a>
+            <a href="{% url 'moto' %}" target="_blank"><img src="{% static 'img/7.png' %}" class="figure-img img-fluid rounded" alt="Moto Peças" id="ft-seg"></a>
+            <a href="{% url 'mate' %}" target="_blank"><img src="{% static 'img/8.png' %}" class="figure-img img-fluid rounded float-center" alt="Materiais de Construção" id="ft-seg"></a>
+            <a href="{% url 'pani' %}" target="_blank"><img src="{% static 'img/9.png' %}" class="figure-img img-fluid rounded" alt="Panificadora" id="ft-seg"></a>
+            <a href="{% url 'agro' %}" target="_blank"><img src="{% static 'img/10.png' %}" class="figure-img img-fluid rounded" alt="Agronegócio" id="ft-seg"></a>
+        </div>
+        <div class="botao-guia">
+            <h3 id="div-fim" style="color: #b8c1ec;">Não perca mais tempo para Gerenciar sua Loja de Vestuário da maneira CORRETA!</h3>
+            <button type="button" class="btn bot-guia" style="background-color: #ff6347;" data-bs-toggle="modal" data-bs-target="#exampleModal" data-bs-whatever="@mdo">Entre em Contato</button>
+        </div>
+        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Entre em Contato!</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form>
+                            <div class="row">
+                                <div class="col-md-6" style="margin-bottom: 20px;">
+                                    <input type="text" class="form-control" placeholder="Nome" aria-label="Nome">
+                                </div>
+                                <div class="col-md-6" style="margin-bottom: 20px;">
+                                    <input type="text" class="form-control" placeholder="Telefone" aria-label="Telefone">
+                                </div>
+                                <div class="input-group mb-3">
+                                    <span class="input-group-text" id="basic-addon1">@</span>
+                                    <input type="text" class="form-control" placeholder="E-mail" aria-label="E-mail" aria-describedby="basic-addon1">
+                                </div>
+                                <div class="input-group mb-3">
+                                    <label class="input-group-text" for="inputGroupSelect01">Segmento</label>
+                                    <select class="form-select" id="inputGroupSelect01">
+                                        <option value="1">Supermercados</option>
+                                        <option value="2">Açougues</option>
+                                        <option value="3" selected>Vestuários</option>
+                                        <option value="4">Armarinhos</option>
+                                        <option value="5">Bijuterias</option>
+                                        <option value="6">Auto Peças</option>
+                                        <option value="7">Moto Peças</option>
+                                        <option value="8">Mat. Construção</option>
+                                        <option value="9">Panificadoras</option>
+                                        <option value="10">Agronegócio</option>
+                                    </select>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="" id="flexCheckChecked">
+                                    <label class="form-check-label" for="flexCheckChecked">
+                                        Concordo em receber ligações/mensagens via Whatsapp.
+                                    </label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" style="background-color: #ff6347;"><i class="fa-solid fa-paper-plane"></i> Enviar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+{% endblock %}

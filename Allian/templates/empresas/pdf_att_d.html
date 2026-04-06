@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <title>Ficha de Alteração de Dados - ID {{ e.id_sistema }}</title>
+        <style>
+            @page {
+                size: A4;
+                margin: 12mm 15mm 20mm 15mm;
+            }
+            body {
+                font-family: "Times New Roman", Times, serif;
+                font-size: 14px;
+                margin: 0;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            td, th {
+                border: 1px solid #000;
+                padding: 5px 5px;
+                vertical-align: middle;
+            }
+            .no-border td {
+                border: none;
+            }
+            .logos td {
+                border: none;
+            }
+            .logo {
+                max-width: 225px;
+                max-height: 80px;
+                width: auto;
+                height: auto;
+            }
+            .center {
+                text-align: center;
+            }
+            .title {
+                font-size: 22px;
+                font-weight: bold;
+                padding: 6px 0;
+            }
+            .section-title {
+                font-weight: bold;
+                text-align: center;
+                border: 1px solid #000;
+                padding: 5px;
+                margin-top: 8px;
+                margin-bottom: 24px;
+            }
+            .label {
+                font-weight: bold;
+            }
+        </style>
+    </head>
+    <body>
+        <table class="logos">
+            <tr>
+                <td style="text-align:left;">
+                    {% if lg_allian %}
+                        <img class="logo"
+                             src="data:image/jpeg;base64,{{ lg_allian }}">
+                    {% endif %}
+                </td>
+                <td style="text-align:right;">
+                    {% if lg_rillsoft %}
+                        <img class="logo"
+                             src="data:image/jpeg;base64,{{ lg_rillsoft }}">
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+        <br>
+        <!-- TÍTULO -->
+        <div class="center title">
+            FICHA DE ALTERAÇÃO DE DADOS - ID {{ e.id_sistema }}
+        </div>
+        <br>
+        <!-- DADOS EMPRESA -->
+        <table>
+            <tr>
+                <td colspan="4">
+                    <span class="label">RAZÃO SOCIAL:</span> {{ e.razao_social }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                    <span class="label">FANTASIA:</span> {{ e.nome }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    <span class="label">END:</span> {{ e.endereco }}
+                </td>
+                <td style="width: 20%;">
+                    <span class="label">Nº:</span> {{ e.numero }}
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 30%;">
+                    <span class="label">BAIRRO:</span> {{ e.bairro }}
+                </td>
+                <td style="width: 30%;">
+                    <span class="label">CIDADE:</span> {{ e.cidade }}
+                </td>
+                <td style="width: 10%;">
+                    <span class="label">UF:</span> {{ e.estado }}
+                </td>
+                <td style="width: 30%;">
+                    <span class="label">CEP:</span> {{ e.cep }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <span class="label">CPF/CNPJ:</span> {{ e.cnpj }}
+                </td>
+                <td colspan="2">
+                    <span class="label">INSC. ESTADUAL:</span> {{ e.inscricao_estadual }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="1">
+                    <span class="label">FONE:</span> {{ e.fone }}
+                </td>
+                <td colspan="3">
+                    <span class="label">EMAIL:</span> {{ e.email }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="1">
+                    <span class="label">VL. INSTAL:</span> R$ {{ e.valor_instalacao }}
+                </td>
+                <td colspan="2">
+                    <span class="label">VL. ACESS:</span> R$ {{ e.valor_assessoria }}
+                </td>
+                <td colspan="1">
+                    <span class="label">Nº USUÁRIOS:</span> {{ e.quant_usuarios }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="1">
+                    <span class="label">SISTEMA:</span> {{ e.sistema }}
+                </td>
+                <td colspan="1">
+                    <span class="label">DIA VENCIMENTO:</span> {{ e.dia_vencimento }}
+                </td>
+                <td colspan="2">
+                    <span class="label">SEG:</span> {{ e.ramo }}
+                </td>
+            </tr>
+        </table>
+        <br>
+        <!-- RESPONSÁVEL -->
+        <div class="section-title">
+            RESPONSÁVEL
+        </div>
+        <table>
+            <tr>
+                <td colspan="3">
+                    <span class="label">NOME:</span> {{ e.administrador }}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <span class="label">CPF:</span> {{ e.cpf }}
+                </td>
+                <td colspan="2">
+                    <span class="label">ÓRGÃO EMISSOR:</span> {{ e.orgao_emissor }}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <span class="label">DT. NASC:</span> {{ e.data_nascimento }}
+                </td>
+                <td colspan="2">
+                    <span class="label">ESTADO CIVIL:</span> {{ e.estado_civil }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <span class="label">END:</span> {{ e.endereco_administrador }}
+                </td>
+                <td>
+                    <span class="label">Nº:</span> {{ e.numero_administrador }}
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <span class="label">BAIRRO:</span> {{ e.bairro_administrador }}
+                </td>
+                <td>
+                    <span class="label">CIDADE:</span> {{ e.cidade_administrador }}
+                </td>
+                <td>
+                    <span class="label">UF:</span> {{ e.estado_administrador }}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="1">
+                    <span class="label">CEP:</span> {{ e.cep_administrador }}
+                </td>
+                <td colspan="1">
+                    <span class="label">TEL:</span> {{ e.contato_administrador }}
+                </td>
+                <td colspan="1">
+                    <span class="label">EMAIL:</span> {{ e.email_administrador }}
+                </td>
+            </tr>
+        </table>
+    </body>
+</html>

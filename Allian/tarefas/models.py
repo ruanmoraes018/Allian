@@ -1,26 +1,41 @@
 from django.db import models
 from django.contrib.auth import get_user_model
-from membros.models import Membro
+from empresas.models import Empresa
+
+class Colaborador(models.Model):
+    nome_colaborador = models.CharField(max_length=100)
+    STATUS = (
+        ('Ativo', 'Ativo'),
+        ('Inativo', 'Inativo'),
+    )
+    situacao = models.CharField(
+        max_length=9,
+        verbose_name='Situação',
+        choices=STATUS,
+    )
+    user = models.ForeignKey(get_user_model(), on_delete=models.CASCADE)
+
+    def save(self, *args, **kwargs):
+        self.nome_colaborador = self.nome_colaborador.upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.nome_colaborador
+    class Meta:
+        verbose_name_plural = "Colaboradores"
 
 class Tarefa(models.Model):
     STATUS = (
-        ('pendente', 'Pendente'),
-        ('resolvida', 'Resolvida'),
+        ('Pendente', 'Pendente'),
+        ('Resolvida', 'Resolvida'),
     )
 
-    atividade = models.TextField()
-    data_realizacao = models.DateTimeField(auto_now_add=True)
+    atividade = models.TextField(default='')
+    data_realizacao = models.DateTimeField()
+    data_agendamento = models.DateTimeField(blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
-    nome_cliente = models.ForeignKey(Membro, on_delete=models.CASCADE)
-    colaborador = models.CharField(
-        max_length=30,
-        verbose_name="Colaborador",
-        choices=(
-            ('RUAN', 'RUAN'),
-            ('THIAGO', 'THIAGO'),
-            # Adicione mais colaboradores conforme necessário
-        )
-    )
+    nome_emp_cli = models.ForeignKey(Empresa, on_delete=models.CASCADE)
+    colaboradores = models.ManyToManyField(Colaborador)
     user = models.ForeignKey(get_user_model(), on_delete=models.CASCADE)
     finalizada = models.CharField(
         max_length=9,
@@ -33,3 +48,6 @@ class Tarefa(models.Model):
 
     def __str__(self):
         return self.atividade
+
+    class Meta:
+        verbose_name_plural = "Tarefas"

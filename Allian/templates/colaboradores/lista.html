@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Lista - Colaboradores{% endblock %}
+{% block content %}
+    <div class="container-xxl mt-4 bg-white rounded">
+        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Colaboradores</li>
+            </ol>
+        </nav>
+        <h1 class="mb-4 text-center">Listagem de Colaboradores</h1>
+        {% if messages %}
+            <div id="django-messages" data-messages='[
+                {% for message in messages %}
+                    {"text": "{{ message|escapejs }}", "tag": "{{ message.tags }}"}
+                    {% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]'></div>
+        {% endif %}
+        <a id="add-link" href="{% url 'add-colaborador' %}">
+            <div class="col-2 add-div" data-bs-toggle="modal" data-bs-target="#loadingModal" title="Adicionar">
+                <i class="fas fa-plus"></i>Novo
+            </div>
+        </a>
+        <form method="GET" id="search-form" class="form-inline d-flex">
+            <div class="col-md-1 search-div">
+                <label class="form-label">Filtro:</label>
+                <select name="tp" id="tp" class="form-select form-select-sm">
+                    <option value="desc" {% if request.GET.tp == 'desc' %}selected{% endif %}>Descrição</option>
+                    <option value="cod" {% if request.GET.tp == 'cod' %}selected{% endif %}>Código</option>
+                </select>
+            </div>
+            <div class="form-group col-md-4" style="margin-right: 10px;">
+                <label class="form-label">Conteúdo da Pesquisa:</label>
+                <input class="form-control form-control-sm" type="text" name="s" id="search" value="{{ request.GET.s }}">
+            </div>
+            <div class="form-group col-md-2" style="margin-right: 10px;">
+                <label class="form-label">Situação:</label>
+                <select name="sit" id="sit" class="form-select form-select-sm">
+                    <option value="Ativo" {% if request.GET.sit == 'Ativo' %}selected{% endif %}>Ativo</option>
+                    <option value="Inativo" {% if request.GET.sit == 'Inativo' %}selected{% endif %}>Inativo</option>
+                    <option value="Todos" {% if request.GET.sit == 'Todos' %}selected{% endif %}>Todos</option>
+                </select>
+            </div>
+            <div class="col-md-1 search-div">
+                <label class="form-label">Reg.:</label>
+                <select class="form-control" id="qtd_reg" name="reg">
+                    <option value="10" {% if request.GET.reg == '10' %}selected{% endif %}>10</option>
+                    <option value="20" {% if request.GET.reg == '20' %}selected{% endif %}>20</option>
+                    <option value="30" {% if request.GET.reg == '30' %}selected{% endif %}>30</option>
+                    <option value="40" {% if request.GET.reg == '40' %}selected{% endif %}>40</option>
+                    <option value="50" {% if request.GET.reg == '50' %}selected{% endif %}>50</option>
+                    <option value="todas" {% if request.GET.reg == 'todas' %}selected{% endif %}>Todas</option>
+                </select>
+            </div>
+            <div class="form-group col-md-1 d-flex align-items-end" style="margin-right: 10px;">
+                <button type="submit" class="btn btn-secondary w-55 h-55" data-bs-toggle="modal" data-bs-target="#loadingModal">🔎</button>
+            </div>
+        </form>
+        <div class="table-container">
+            <table class="table table-bordered table-responsive-md table-rounded table-striped" id="tabelas-lista">
+                <thead thead class="table-dark">
+                    <tr>
+                        <th scope="col" style="width: 110px;">Opções</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col" style="width: 50px;">Situação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in colaboradores %}
+                        <tr>
+                            <td style="width: 85px;">
+                                <span><i class="fas fa-trash" title="Deletar Colaborador" data-bs-toggle="modal" data-bs-target="#modal-{{ c.id }}"></i></span>
+                                <!-- Modal ÚNICO para cada membro -->
+                                <div class="modal fade" id="modal-{{ c.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalLabel-{{ c.id }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header titulo-modal">
+                                                <h1 class="modal-title fs-5" id="modalLabel-{{ c.id }}">
+                                                    <i class="fa-regular fa-circle-question"></i> Confirmação!
+                                                </h1>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Você confirma a EXCLUSÃO DO COLABORADOR <strong>{{ c.nome_colaborador }}</strong>?</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <a href="{% url 'del-colaborador' c.id %}">
+                                                    <button type="button" class="btn btn-primary">
+                                                        <u>S</u>im
+                                                    </button>
+                                                </a>
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><u>N</u>ão</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <a href="{% url 'att-colaborador' c.id %}"><span><i class="fas fa-edit" title="Editar Colaborador" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                <a href="{% url 'alt-sit-col' c.id %}"><span><i class="fa-solid fa-person-circle-minus" title="{%if c.situacao == 'Ativo'%}Inativar{%else%}Ativar{%endif%} Colaborador" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                            </td>
+                            <td style="align-items: center;">{{ c.nome_colaborador }}</td>
+                            <td style="align-items: center;">
+                                {%if c.situacao == "Ativo"%}
+                                    <div style="text-align: center; background-color: #2c2c2c; color: white; border-radius: 20px; margin-top: 5px;">
+                                        <strong>Ativo</strong>
+                                    </div>
+                                {%else%}
+                                    <div style="text-align: center; background-color: #800000; color: white; border-radius: 20px; margin-top: 5px;">
+                                        <strong>Inativo</strong>
+                                    </div>
+                                {%endif%}
+                            </td>
+                        </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="me-auto" style="text-align: center;">
+                            Nenhum colaborador encontrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-3 text-justify">
+            <strong>Total de Colaboradores: {{ colaboradores|length }}</strong>
+        </div>
+        <nav aria-label="Page navigation example" style="padding-bottom: 1px;">
+            <ul class="pagination justify-content-center">
+                {% if colaboradores.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ colaboradores.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Previous">
+                            <span aria-hidden="true" style="color: #8b008b;">&laquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" aria-label="Previous">
+                            <span aria-hidden="true" style="color: #8b008b;">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% for num in colaboradores.paginator.page_range %}
+                    {% if colaboradores.number == num %}
+                        <li class="page-item active" aria-current="page">
+                            <span class="page-link" style="background-color: #8b008b; color: white;">{{ num }}</span>
+                        </li>
+                    {% elif num > colaboradores.number|add:'-3' and num < colaboradores.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" style="color: #8b008b;" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if colaboradores.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ colaboradores.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Next">
+                            <span aria-hidden="true" style="color: #8b008b;">&raquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" aria-label="Next">
+                            <span aria-hidden="true" style="color: #8b008b;">&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal border-0 d-flex align-items-center">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

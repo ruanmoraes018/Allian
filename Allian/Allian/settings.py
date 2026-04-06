@@ -3,22 +3,11 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-22#vuyvl4p*wf_8+#9uq=n6sdrc&rfibq$slgnv2py*6fvsjhd'
 DEBUG = True
-ALLOWED_HOSTS = ['allian.pythonanywhere.com']
+ALLOWED_HOSTS = ['*', 'allian.pythonanywhere.com']
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'tarefas',
-    'empresas',
-    'membros',
-    'contas',
-    'detalhes',
-    'crispy_forms',
-    'crispy_bootstrap5',
-    'notifications',
+    'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes', 'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles',
+    'tarefas', 'conferencia', 'titulos', 'empresas', 'membros', 'contas', 'detalhes', 'ordem_servicos', 'propostas', 'visita', 'crispy_forms', 'crispy_bootstrap5',
+    'whatsapp', 'validador',
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -76,11 +65,21 @@ DATE_INPUT_FORMATS = ['%d/%m/%Y']
 
 USE_L10N = False
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
 
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_DIRS = ['static']
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_URL = '/media/'
+
+WHATSAPP_VERIFY_TOKEN = os.environ.get('WHATSAPP_VERIFY_TOKEN')  # sem fallback em produção
+WHATSAPP_TOKEN = os.environ.get('WHATSAPP_TOKEN')
+WHATSAPP_PHONE_ID = os.environ.get('WHATSAPP_PHONE_ID')
+WHATSAPP_GRAPH_VERSION = os.environ.get('WHATSAPP_GRAPH_VERSION', 'v22.0')
+
+LOGOUT_REDIRECT_URL = 'https://allian.pythonanywhere.com/admin/login/?next=/admin/'
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 

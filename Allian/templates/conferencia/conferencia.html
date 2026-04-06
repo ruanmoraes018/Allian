@@ -1,0 +1,639 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% block title %}Editar Conferência{% endblock %}
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:16px,font-size:11px;}
+    .wrap{max-width:900px;margin:0 auto}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{border:1px solid #ddd;padding:8px}
+    th{background:#f5f5f5;text-align:left}
+    input[type="text"], input[type="number"]{padding:8px;width:100%}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .row > div{flex:1 1 220px}
+    .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .badge{display:inline-block;background:#e9f5ff;border:1px solid #b6ddff;padding:4px 8px;border-radius:8px}
+    .muted{opacity:.7}
+    button{padding:10px 14px;border:1px solid #ccc;background:#fff;border-radius:8px;cursor:pointer}
+    button.primary{background:#111;color:#fff;border-color:#111}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    #reader {width: 100%; height: 300px; position: relative;}
+    #reader::after {content: ""; position: absolute; top: 50%; left: 5%; width: 90%; height: 2px; background: red; transform: translateY(-50%);}
+    #confirmarModal {z-index: 1060;}
+    .modal-backdrop.show {z-index: 1055;}
+    #btn-scan {z-index: 1050;}
+</style>
+{% block content %}
+<div class="container-xxl mt-4 bg-white rounded" style="border-radius: 50%;">
+    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'lista-conferencia' %}" id="item-naveg">Conferências</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Atualizar</li>
+        </ol>
+    </nav>
+    <h1 class="titulo">Atualizar Conferência #{{ conf_id }}:</h1>
+    <small class="muted">Funciona com scanner USB (teclado). Offline-ready. Exporte para .XLS quando quiser.</small>
+    <div class="formularios">
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Descrição:</label>
+                <input class="form-control" id="descricao" value="{{ conf.descricao }}" type="text">
+            </div>
+            <div class="col-md-3 form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="lerCodExt" {% if conf.lerCodExt %}checked{% endif %}>
+                <label class="form-check-label" for="lerCodExt">Leitura c/ Letra e Nº</label>
+            </div>
+            <div class="col-md-3 form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="lerCodNormal" {% if conf.lerCodNormal %}checked{% endif %}>
+                <label class="form-check-label" for="lerCodNormal">Leitura de Cód. 13/14 dig.</label>
+            </div>
+            <div class="col-md-6 d-flex flex-column">
+                <label for="codigo" class="form-label">Código de barras:</label>
+                <div class="input-group">
+                    <button class="btn btn-success rounded-start d-md-none" type="button" id="btn-scan"><i class="fa-solid fa-barcode"></i></button>
+                    <input class="form-control" id="codigo" type="text" autocomplete="off" aria-describedby="btn-scan" placeholder="Escaneie ou digite o código" autofocus>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Quantidade:</label>
+                <input class="form-control" id="quantidade" type="number" min="1" step="1" value="1">
+            </div>
+        </div>
+        <div class="actions mt-2 text-center">
+            <button class="primary btn btn-dark btn-sm mb-2" id="btn-adicionar"><i class="fa-solid fa-plus"></i> Adicionar Item</button>
+            <button class="btn btn-success btn-sm mb-2" style="text-align: justify;" id="btn-export"><i class="fa-solid fa-file-excel"></i> Exportar .XLS</button>
+            <button class="btn btn-info btn-sm mb-2" style="text-align: justify; display: none;" id="btn-sync"><i class="fa-solid fa-floppy-disk"></i> Salvar (Servidor)</button>
+            <button class="btn btn-danger btn-sm mb-2" style="text-align: justify; display: none;" id="btn-limpar"><i class="fa-solid fa-trash-can"></i> Limpar (local)</button>
+            <span id="status" class="muted"></span>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div class="table-container mt-2">
+                    <table class="table table-sm table-bordered table-responsive-md table-rounded table-striped" id="tabela">
+                        <thead class="table-dark">
+                            <tr><th>Código</th><th>Qtde.</th><th style="width: 120px;">Ações</th></tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="container">
+                    <div class="row align-items-start">
+                        <div class="col">
+                            <h6>Total Cód:</h6>
+                            <input type="text" class="form-control bg-secondary text-white fw-bold" readonly id="total-codigos">
+                        </div>
+                        <div class="col">
+                            <h6>Qtde. Total:</h6>
+                            <input type="text" class="form-control bg-success text-white fw-bold" readonly id="total-quantidades">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div style="flex:1 1 100%">
+                <label class="form-label">Observação:</label>
+                <textarea class="form-control" id="observacao" style="width:100%;min-height:60px;">{{ conf.observacao }}</textarea>
+            </div>
+        </div>
+        <button class="btn btn-success mb-2 btn-sm" id="btn-salvar-obs" style="margin-right: 10px; margin-top: 9px;" data-bs-toggle="modal" data-bs-target="#spinnerModal">Salvar/Atualizar</button>
+        <a href="{% url 'lista-conferencia' %}" class="btn btn-secondary btn-sm">Voltar</a>
+    </div>
+    <div id="scanner-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#000000cc; z-index: 1055; align-items:center; justify-content:center;">
+        <div style="background:#fff; padding:10px; border-radius:8px; max-width:400px; width:100%;">
+            <div id="reader" style="width:100%"></div>
+            <button class="btn btn-danger w-100 mt-2" id="btn-close-scan">Fechar</button>
+        </div>
+    </div>
+    <div class="modal fade" id="spinnerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal border-0 d-flex align-items-center">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="confirmarModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header titulo-modal">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                </div>
+                <div class="modal-body">
+                    Código acima de 5 dígitos detectado, deseja inserir na Lista?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="confirmar"><u>S</u>im</button>
+                    <button type="button" class="btn btn-secondary" id="cancelar" data-bs-dismiss="modal"><u>N</u>ão</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{% static 'app/html5-qrcode.min.js' %}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    window.addEventListener('beforeunload', function(event) {
+        event.preventDefault(); // Para alguns navegadores
+        event.returnValue = ''; // Para outros navegadores
+    });
+    (function() {
+        const CONF_ID = {{ conf_id|safe }};
+        const CSRF_TOKEN = "{{ csrf_token }}";
+        const KEY = `conf_${CONF_ID}_itens`;
+        let itens = loadItens();
+        let veioDoScanner = false;
+        let itensRemovidos = [];
+        document.getElementById("codigo").addEventListener("input", () => { veioDoScanner = false; });
+        document.getElementById("codigo").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById("btn-adicionar").click();
+            }
+        });
+        document.getElementById("quantidade").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById("btn-adicionar").click();
+            }
+        });
+        function loadItens() {
+            try {
+                const raw = localStorage.getItem(KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                console.error("Erro ao carregar itens do localStorage:", e);
+                return {};
+            }
+        }
+        function saveItens() { localStorage.setItem(KEY, JSON.stringify(itens)); }
+        let quantidades = {}; // Objeto para armazenar as quantidades
+        let codigos = {};
+        function render() {
+            const tbody = document.querySelector("#tabela tbody");
+            tbody.textContent = ""; // mais rápido que innerHTML=""
+            const listaCodigos = Object.keys(itens)
+                .sort((a, b) => Number(a) - Number(b));
+            if (listaCodigos.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="text-center">Nenhum item encontrado.</td>
+                    </tr>`;
+                return;
+            }
+            const fragment = document.createDocumentFragment();
+            const BATCH_SIZE = 50;
+            let index = 0;
+            function renderBatch() {
+                const limit = Math.min(index + BATCH_SIZE, listaCodigos.length);
+                for (; index < limit; index++) {
+                    const c = listaCodigos[index];
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${c}</td>
+                        <td>${itens[c]}</td>
+                        <td>
+                            <div class="d-flex justify-content-center align-items-center gap-1">
+                                <button data-cod="${c}" data-action="mais"
+                                    class="btn btn-outline-light btn-sm bg-success text-white">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                                <button data-cod="${c}" data-action="menos"
+                                    class="btn btn-outline-light btn-sm bg-danger text-white">
+                                    <i class="fa-solid fa-minus"></i>
+                                </button>
+                                <button data-cod="${c}" data-action="remover"
+                                    class="btn btn-sm bg-dark text-white">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    fragment.appendChild(tr);
+                }
+                tbody.appendChild(fragment);
+                if (index < listaCodigos.length) {
+                    requestAnimationFrame(renderBatch);
+                } else {
+                    updateTotalQuantidades();
+                    updateTotalCodigos();
+                }
+            }
+            requestAnimationFrame(renderBatch);
+        }
+        function updateTotalQuantidades() {
+            const totalInput = document.getElementById("total-quantidades");
+            const total = Object.values(itens).reduce((acc, curr) => acc + curr, 0);
+            totalInput.value = total; // Atualiza o input com o total
+        }
+        function updateTotalCodigos() {
+            const totalCodInput = document.getElementById("total-codigos");
+            const totalCod = Object.values(codigos).reduce((acc, curr) => acc + curr, 0); // Soma todas os codigos
+            totalCodInput.value = totalCod; // Atualiza o input com o total
+        }
+        function addEventListeners() {
+            const tbody = document.querySelector("#tabela tbody");
+            if (!tbody) return;
+            tbody.onclick = async (e) => {
+                const btn = e.target.closest("button");
+                if (!btn) return;
+                const cod = btn.dataset.cod;
+                const action = btn.dataset.action;
+                if (!cod || !action) return;
+                if (action === "menos") {
+                    if (itens[cod] > 1) {
+                        itens[cod]--;
+                    } else {
+                        itensRemovidos.push(cod);
+                        delete itens[cod];
+                    }
+                    await syncItems(); // 🔥 já vai renderizar lá dentro
+                    saveItens();
+                    toast("<i class='fa-solid fa-circle-minus'></i> Quantidade Removida!", cor_vermelho);
+                }
+                if (action === "mais") {
+                    itens[cod]++;
+                    await syncItems(); // 🔥 já vai renderizar lá dentro
+                    saveItens();
+                    toast("<i class='fa-solid fa-circle-check'></i> Quantidade Adicionada!", cor_verde);
+                }
+                if (action === "remover") {
+                    itensRemovidos.push(cod);
+                    delete itens[cod];
+                    await syncItems(); // 🔥 já vai renderizar lá dentro
+                    saveItens();
+                    toast("<i class='fa-solid fa-circle-xmark'></i> Item Removido!", cor_vermelho);
+                }
+            };
+        }
+        addEventListeners();
+        function validarCodigo(codigo) {
+            const permitirLetra = document.getElementById("lerCodExt").checked;
+            const permitirCodNormal = document.getElementById("lerCodNormal").checked;
+            codigo = codigo.replace(/^\]C1/, '').trim();
+            if (permitirLetra) {
+                return /^[A-Za-z0-9]+$/.test(codigo);
+            }
+            if (permitirCodNormal) {
+                return /^[0-9]{13,14}$/.test(codigo);
+            }
+            return /^[0-9]+$/.test(codigo);
+        }
+        function toast(msg, cor="#333") {
+            Toastify({
+                text: msg, duration: 3000, gravity: "top",
+                position: "right", backgroundColor: cor, stopOnFocus: true, escapeMarkup: false,
+                onClick: function () {
+                    let toastElements = document.querySelectorAll(".toastify");
+                    toastElements.forEach(el => {
+                        el.style.transition = "opacity 0.5s ease-out";
+                        el.style.opacity = "0";
+                        setTimeout(() => el.remove(), 500);
+                    });
+                },
+            }).showToast();
+        }
+        function addItem(codigo, qtd){
+            if(!codigo) return;
+            const q = parseInt(qtd || 1, 10);
+            if(isNaN(q) || q <= 0) return;
+            itens[codigo] = (itens[codigo] || 0) + q;
+            saveItens(); render();
+            toast(`<i class='fa-solid fa-circle-check'></i> Código ${codigo} adicionado!`, cor_verde);
+        }
+        function interpretarQtdCodigo(valor) {
+            const match = valor.match(/^(\d+)\s*\*\s*([A-Za-z0-9]+)$/);
+            if (!match) return null;
+            const qtd = parseInt(match[1], 10);
+            const codigo = match[2];
+            if (qtd <= 0) return null;
+            return { codigo, qtd };
+        }
+        const campoCodigo = document.getElementById("codigo");
+        const campoQtd = document.getElementById("quantidade");
+        let codigoTemp = "";
+        let qtdTemp = 1;
+        const btnAdicionar = document.getElementById("btn-adicionar");
+        btnAdicionar.addEventListener("click", async () => {
+            let codigo = campoCodigo.value.trim();
+            let qtd = campoQtd.value || 1;
+            const interpretado = interpretarQtdCodigo(codigo);
+            if (interpretado) {
+                codigo = interpretado.codigo;
+                qtd = interpretado.qtd;
+            }
+            if (!validarCodigo(codigo)) {
+                tocarAlerta();
+                toast("<i class='fa-solid fa-triangle-exclamation'></i> Código inválido", cor_amarelo);
+                campoCodigo.focus();
+                return;
+            }
+            if (!codigo) return;
+            const obs = document.getElementById("observacao").value;
+            const desc = document.getElementById("descricao").value;
+            const permitirCodNormal = document.getElementById("lerCodNormal").checked;
+            if (codigo.length > 5 && veioDoScanner && !permitirCodNormal) {
+                qtdTemp = qtd;
+                new bootstrap.Modal(document.getElementById("confirmarModal")).show();
+            } else {
+                inserirCodigo(codigo, qtd);
+                await syncItems(obs, desc);
+                console.log(`Sincronização do código ${codigo} e quantidade ${qtd} realizada.`);
+            }
+        });
+        const modalEl = document.getElementById("confirmarModal");
+        modalEl.addEventListener("shown.bs.modal", () => {
+            function handleKey(e) {
+                if (e.key.toLowerCase() === "s") {
+                    document.getElementById("confirmar").click();
+                } else if (e.key.toLowerCase() === "n") {
+                    document.getElementById("cancelar").click();
+                }
+            }
+            document.addEventListener("keydown", handleKey);
+            modalEl.addEventListener("hidden.bs.modal", () => {
+                document.removeEventListener("keydown", handleKey);
+            }, { once: true });
+        });
+        document.getElementById("confirmar").addEventListener("click", async () => {
+            if (codigoTemp) {
+                const cod = codigoTemp;
+                const qtde = qtdTemp;
+                const obs = document.getElementById("observacao").value;
+                const desc = document.getElementById("descricao").value;
+                inserirCodigo(codigoTemp, qtdTemp); // aqui ele limpa os campos
+                codigoTemp = "";
+                qtdTemp = 1;
+                await syncItems(obs, desc);
+                console.log(`Sincronização do código ${cod} e quantidade ${qtde} realizada.`);
+            }
+            const modalEl = document.getElementById("confirmarModal");
+            bootstrap.Modal.getInstance(modalEl).hide();
+        });
+        document.getElementById("cancelar").addEventListener("click", () => {
+            codigoTemp = "";
+            qtdTemp = 1;
+            const campoCodigo = document.getElementById("codigo");
+            campoCodigo.value = "";     // 🔹 limpa o campo
+        });
+        function inserirCodigo(codigo, qtd) {
+            addItem(codigo, qtd);
+            campoCodigo.value = "";
+            campoQtd.value = 1;
+            campoCodigo.focus();
+            veioDoScanner = false; // 🔄 reseta
+        }
+        document.getElementById("codigo").addEventListener("keydown", (e) => {
+            if(e.key === "Enter"){
+                e.preventDefault();
+                document.getElementById("btn-adicionar").click();
+            }
+        });
+        document.getElementById("quantidade").addEventListener("keydown", (e) => {
+            if(e.key === "Enter"){
+                e.preventDefault();
+                document.getElementById("btn-adicionar").click();
+            }
+        });
+        document.getElementById("btn-limpar").addEventListener("click", () => {
+            itens = {};
+            saveItens(); render();
+            toast("<i class='fa-solid fa-triangle-exclamation'></i> Lista local limpa!", cor_amarelo);
+        });
+        document.getElementById("btn-export").addEventListener("click", () => {
+            const data = [["IDPRODUTO", "QUANTIDADE"]];
+            const desc = document.getElementById("descricao").value;
+            Object.keys(itens)
+                .sort((a, b) => Number(a) - Number(b))
+                .forEach(c => {
+                    data.push([c, itens[c]]);
+                });
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            ws["!cols"] = [
+                { wch: 15 }, // IDPRODUTO
+                { wch: 15 }  // QUANTIDADE
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Planilha1");
+            XLSX.writeFile(wb, `Conf. ${CONF_ID} - ${desc}.xls`, {
+                bookType: "xls"
+            });
+        });
+        async function syncItems(obs, desc) {
+            const payload = {
+                items: Object.keys(itens).map(c => ({
+                    codigo: c,
+                    quantidade: itens[c]
+                })),
+                removed: itensRemovidos
+            };
+            if (payload.items.length === 0 && payload.removed.length === 0) {
+                console.warn("Nenhum item para enviar.");
+                return;
+            }
+            try {
+                const resp = await fetch(`/conferencia/api/${CONF_ID}/sync/`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": CSRF_TOKEN
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (data.ok) {
+                    localStorage.removeItem(KEY);
+                    itensRemovidos = [];
+                    await loadServerItems();
+                } else {
+                    console.error("Falha ao salvar no servidor.");
+                }
+            } catch (e) {
+                console.error("Erro ao sincronizar itens:", e);
+            }
+        }
+        document.addEventListener("DOMContentLoaded", async () => {
+            await loadServerItems(); // Carrega os itens do servidor ao carregar a página
+        });
+        async function loadServerItems() {
+            try {
+                const resp = await fetch(`/conferencia/api/${CONF_ID}/itens/`);
+                const fetchedItens = await resp.json();
+                itens = {};
+                quantidades = {};
+                codigos = {}; // aqui vai virar um contador de códigos
+                fetchedItens.forEach(item => {
+                    itens[item.codigo] = item.quantidade;
+                    quantidades[item.codigo] = item.quantidade;
+                    if (codigos[item.codigo]) {
+                        codigos[item.codigo] += 1;
+                    } else {
+                        codigos[item.codigo] = 1;
+                    }
+                });
+                render();
+                updateTotalQuantidades();
+                updateTotalCodigos();
+            } catch (error) {
+                console.error("Erro ao carregar itens do servidor:", error);
+            }
+        }
+        setInterval(async () => {
+            const obs = document.getElementById("observacao").value;
+            const desc = document.getElementById("descricao").value;
+            const totCod = document.getElementById("total-codigos").value;
+            const totQuant = document.getElementById("total-quantidades").value;
+            const lerCodExt = document.getElementById("lerCodExt").checked;
+            const lerCodNormal = document.getElementById("lerCodNormal").checked;
+            try {
+                await fetch(`/conferencia/api/${CONF_ID}/observacao/`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": CSRF_TOKEN
+                    },
+                    body: JSON.stringify({ observacao: obs, descricao: desc, tot_cod: totCod, tot_quant: totQuant, lerCodExt: lerCodExt, lerCodNormal: lerCodNormal })
+                });
+                console.log('Descrição, Observações, Qtde de Códigos, Qtde Totais, Opç. de Cód. Letra/Nº e Leitura de Cód. 13/14 dig. salvas com sucesso!');
+            } catch (e) {
+                console.error('Erro ao salvar/atualizar conferência:', e);
+            }
+        }, 2500);
+        if (Object.keys(itens).length === 0) {
+            loadServerItems();
+        } else {
+            render();
+        }
+        function tocarBipNormal() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(1000, ctx.currentTime);
+            gain.gain.setValueAtTime(0.4, ctx.currentTime); // 🔊 mais alto
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.15);
+        }
+        function tocarAlerta() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            function beep(freq, duration, delay = 0) {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "square"; // mais agressivo
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime + delay);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            }
+            // dois bipes rápidos
+            beep(600, 0.15, 0);
+            beep(600, 0.15, 0.2);
+        }
+        let scanner = new Html5Qrcode("reader");
+        let ultimaLeitura = 0;
+        let leituraEmProgresso = false;
+        function normalizarCodigo(codigo) {
+            if (codigo.startsWith("]C1")) {
+                codigo = codigo.substring(3);
+            }
+            return codigo.trim(); // ✅ mantém letras
+        }
+
+        let cor_verde = "linear-gradient(to right, #00b09b, #96c93d)";
+        let cor_vermelho = "linear-gradient(to right, #ff416c, #ff4b2b)";
+        let cor_amarelo = "linear-gradient(to right, #ff9f00, #ff6f00)";
+        let scannerAtivo = false;
+        function iniciarScanner() {
+            if (scannerAtivo || leituraEmProgresso) return;
+            const campoCodigo = document.getElementById("codigo");
+            campoCodigo.setAttribute("readonly", true);
+            document.getElementById("scanner-modal").style.display = "flex";
+            scanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 350, height: 150 } },
+                (decodedText) => {
+                    veioDoScanner = true;
+                    const agora = Date.now();
+                    if (leituraEmProgresso) return;
+                    if (agora - ultimaLeitura < 2000) return;
+                    leituraEmProgresso = true;
+                    ultimaLeitura = agora;
+                    const codigoNormalizado = decodedText.replace(/^\]C1/, '').trim();
+                    if (!validarCodigo(codigoNormalizado)) {
+                        tocarAlerta();
+                        toast("<i class='fa-solid fa-triangle-exclamation'></i> Código inválido", cor_amarelo);
+                        leituraEmProgresso = false;
+                        return;
+                    }
+                    campoCodigo.value = codigoNormalizado;
+                    const lerCodNormal = document.getElementById("lerCodNormal").checked;
+                    if (
+                        codigoNormalizado.length > 5 &&
+                        !lerCodNormal
+                    ) {
+                        tocarAlerta();
+                        codigoTemp = codigoNormalizado;
+                        qtdTemp = campoQtd.value || 1;
+                        stopScanner(); // 🔴 para câmera antes do modal
+                        new bootstrap.Modal(document.getElementById("confirmarModal")).show();
+                    } else {
+                        tocarBipNormal();
+                        document.getElementById("btn-adicionar").click();
+                    }
+                    setTimeout(() => {
+                        leituraEmProgresso = false;
+                    }, 2000);
+                }
+            ).then(() => {
+                scannerAtivo = true;
+            }).catch(err => {
+                leituraEmProgresso = false;
+                scannerAtivo = false;
+                document.getElementById("scanner-modal").style.display = "none";
+                campoCodigo.removeAttribute("readonly");
+                toast("<i class='fa-solid fa-circle-xmark'></i> Câmera indisponível", cor_vermelho);
+            });
+        }
+        function stopScanner() {
+            const campoCodigo = document.getElementById("codigo");
+            if (!scannerAtivo) {
+                document.getElementById("scanner-modal").style.display = "none";
+                campoCodigo.removeAttribute("readonly");
+                return;
+            }
+            scannerAtivo = false;
+            scanner.stop()
+                .then(() => {
+                    document.getElementById("scanner-modal").style.display = "none";
+                    campoCodigo.removeAttribute("readonly");
+                })
+                .catch(() => {
+                    document.getElementById("scanner-modal").style.display = "none";
+                    campoCodigo.removeAttribute("readonly");
+                });
+        }
+        document.getElementById("btn-salvar-obs").addEventListener("click", () => { window.location.href = '/conferencia/lista/'; });
+        document.getElementById("btn-scan").addEventListener("click", () => { iniciarScanner(); });
+        function podeUsarScanner() { return /Android|iPhone|iPad/i.test(navigator.userAgent); }
+        document.getElementById("confirmarModal").addEventListener("show.bs.modal", () => { stopScanner(); });
+        document.getElementById("confirmarModal").addEventListener("hidden.bs.modal", () => {
+            if (scannerAtivo === false) {
+                iniciarScanner();
+            }
+        });
+        document.getElementById("btn-close-scan").addEventListener("click", stopScanner);
+    })();
+</script>
+{% endblock %}

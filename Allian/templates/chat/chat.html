@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WhatsApp — Allian</title>
+<style>
+  /* RESET + BASE */
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family: "Helvetica Neue", Arial, sans-serif;background:#eee}
+  a{color:inherit;text-decoration:none}
+
+  /* LAYOUT */
+  .app {display:flex;height:100vh;max-height:100vh;overflow:hidden}
+  .sidebar {width:360px;background:#fff;border-right:1px solid #ddd;display:flex;flex-direction:column}
+  .main {flex:1;display:flex;flex-direction:column;background:#f0ebe7}
+
+  /* SIDEBAR HEADER */
+  .sb-header{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #eee;background:#075E54;color:#fff}
+  .sb-header h2{margin:0;font-size:18px;font-weight:600}
+  .sb-search{padding:10px;border-bottom:1px solid #eee;background:#f6f6f6}
+  .sb-search input{width:100%;padding:10px;border-radius:20px;border:1px solid #ddd}
+
+  /* CONVERSATIONS LIST */
+  .convo-list{overflow:auto;flex:1}
+  .convo-item{display:flex;gap:12px;padding:12px;border-bottom:1px solid #f0f0f0;align-items:center;cursor:pointer}
+  .convo-item:hover{background:#f8f8f8}
+  .avatar{width:52px;height:52px;border-radius:50%;background:#cfcfcf;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+  .convo-meta{flex:1;min-width:0}
+  .convo-meta .top{display:flex;justify-content:space-between;align-items:center}
+  .convo-meta .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .convo-meta .preview{color:#666;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+  .unread-badge{background:#25D366;color:#fff;padding:4px 8px;border-radius:12px;font-size:12px}
+
+  /* MAIN HEADER */
+  .chat-header{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #ddd;background:#f7f7f7}
+  .chat-header .left{display:flex;align-items:center;gap:12px}
+  .chat-header .avatar-lg{width:48px;height:48px;border-radius:50%;background:#cfcfcf;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+  .chat-header .title{display:flex;flex-direction:column}
+  .chat-header .title .name{font-weight:600}
+  .chat-header .title .status{font-size:12px;color:#666}
+
+  /* CHAT WINDOW */
+  .chat-window{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .bubble{max-width:70%;padding:10px 12px;border-radius:8px;position:relative;line-height:1.3}
+  .bubble.in{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+  .bubble.out{background:#dcf8c6;align-self:flex-end;border-bottom-right-radius:4px}
+  .bubble .time{display:block;font-size:11px;color:#666;margin-top:6px;text-align:right}
+
+  /* COMPOSER */
+  .composer{display:flex;gap:10px;padding:10px;border-top:1px solid #ddd;align-items:flex-end;background:#fff}
+  .attach-btn, .emoji-btn, .send-btn{border:none;background:transparent;cursor:pointer;padding:6px;border-radius:6px}
+  .attach-btn svg, .emoji-btn svg{width:22px;height:22px;opacity:0.8}
+  .send-btn{background:#25D366;color:#fff;padding:8px 12px;border-radius:18px}
+  textarea#inputText{flex:1;resize:none;border-radius:18px;padding:10px 12px;border:1px solid #ddd;font-size:14px;max-height:120px;overflow:auto}
+  .file-input{display:none}
+
+  /* EMOJI PICKER */
+  .emoji-picker{position:absolute;bottom:62px;right:90px;background:#fff;border:1px solid #ddd;padding:8px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.08);display:none;max-width:360px;z-index:50}
+  .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:200px;overflow:auto;padding:6px}
+  .emoji-item{cursor:pointer;padding:6px;font-size:20px;text-align:center}
+
+  /* responsive */
+  @media (max-width:900px){
+    .sidebar{width:100%;position:absolute;z-index:60;left:0;top:0;bottom:0;transform:translateX(0);display:none}
+    .sidebar.open{display:flex}
+    .main{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <h2>Inbox</h2>
+    </div>
+
+    <div class="sb-search">
+      <input id="searchInput" placeholder="Buscar por número ou nome..." />
+    </div>
+
+    <div class="convo-list" id="convoList">
+      <!-- conversas carregadas via JS -->
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="chat-header" id="chatHeader">
+      <div class="left">
+        <div class="avatar-lg" id="chatAvatar">A</div>
+        <div class="title">
+          <div class="name" id="chatName">Selecione uma conversa</div>
+          <div class="status" id="chatStatus">Conectado</div>
+        </div>
+      </div>
+      <div style="margin-left:auto;padding-right:16px">
+        <!-- espaço para botões futuros -->
+      </div>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+      <div style="color:#666;text-align:center;margin-top:30px">Nenhuma conversa selecionada — clique à esquerda ou pesquise.</div>
+    </div>
+
+    <!-- EMOJI PICKER -->
+    <div class="emoji-picker" id="emojiPicker">
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </div>
+
+    <div class="composer">
+      <label class="attach-btn" title="Anexar imagem/arquivo">
+        <input type="file" id="fileInput" class="file-input" />
+        <!-- paperclip icon -->
+        <svg viewBox="0 0 24 24"><path d="M21.44 11.05 12.7 19.8a5 5 0 0 1-7.07-7.07l8.77-8.78a3 3 0 0 1 4.24 4.24L9.87 17.2a1 1 0 0 1-1.41-1.41l8.78-8.78"/></svg>
+      </label>
+
+      <button type="button" class="emoji-btn" id="btnEmoji" title="Emoji">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 .001 20.001A10 10 0 0 0 12 2zm-3.5 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm7 0a1.5 1.5 0 1 1 .001 3.001A1.5 1.5 0 0 1 15.5 10zm-7.2 6.2a5 5 0 0 0 9.4 0 .75.75 0 0 0-1.35-.6 3.5 3.5 0 0 1-6.7 0 .75.75 0 0 0-1.35.6z"/></svg>
+      </button>
+
+      <textarea id="inputText" rows="1" placeholder="Digite uma mensagem"></textarea>
+
+      <button id="btnSend" class="send-btn">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* -------------------------
+   CONFIGURAÇÃO / VARIÁVEIS
+   ------------------------- */
+const POLL_INTERVAL = 3000; // ms
+let currentChat = null;     // número selecionado
+let pollingTimer = null;
+
+/* -------------------------
+   HELPERS
+   ------------------------- */
+function el(q){return document.querySelector(q)}
+function els(q){return Array.from(document.querySelectorAll(q))}
+function formatDateTimeSmart(dateInput){
+  if(!dateInput) return '';
+  const date = new Date(dateInput);
+  const now = new Date();
+  const isSameDay = date.getDate()===now.getDate() && date.getMonth()===now.getMonth() && date.getFullYear()===now.getFullYear();
+  const yesterday = new Date(); yesterday.setDate(now.getDate()-1);
+  const isYesterday = date.getDate()===yesterday.getDate() && date.getMonth()===yesterday.getMonth() && date.getFullYear()===yesterday.getFullYear();
+  const diffDays = Math.floor((now-date)/(1000*60*60*24));
+  const time = date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(isSameDay) return time;
+  if(isYesterday) return `Ontem ${time}`;
+  if(diffDays<7) return date.toLocaleDateString('pt-BR',{weekday:'long'}) + ' ' + time;
+  return date.toLocaleDateString('pt-BR') + ' ' + time;
+}
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+function getCookie(name){ const v = document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)'); return v ? v.pop() : ''; }
+
+/* -------------------------
+   RENDER CONVERSAS (SIDEBAR)
+   ------------------------- */
+async function fetchConversations(q=''){
+  try{
+    const res = await fetch(`/api/inbox/?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    renderConversations(data.conversas || []);
+  }catch(e){ console.error('fetchConvos',e) }
+}
+
+function renderConversations(list){
+  const container = el('#convoList');
+  container.innerHTML = '';
+  if(!list.length){ container.innerHTML = '<div style="padding:18px;color:#777;text-align:center">Sem conversas</div>'; return; }
+  list.forEach(c=>{
+    const a = document.createElement('a');
+    a.className='convo-item';
+    a.dataset.numero = c.numero;
+    a.innerHTML = `
+      <div class="avatar">${escapeHtml((c.nome||c.numero).slice(0,1).toUpperCase())}</div>
+      <div class="convo-meta">
+        <div class="top"><div class="name">${escapeHtml(c.nome || c.numero)}</div><div style="font-size:12px;color:#888">${c.last_time? new Date(c.last_time).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</div></div>
+        <div class="preview">${escapeHtml(c.last_text || '')}</div>
+      </div>
+      ${c.unread && c.unread>0?`<div class="unread-badge">${c.unread}</div>`:''}
+    `;
+    a.addEventListener('click', ()=> openChat(c.numero, c.nome));
+    container.appendChild(a);
+  })
+}
+
+/* -------------------------
+   ABRIR CHAT
+   ------------------------- */
+function openChat(numero, nome){
+  currentChat = numero;
+  el('#chatName').innerText = nome || numero;
+  el('#chatAvatar').innerText = (nome||numero).slice(0,1).toUpperCase();
+  el('#chatWindow').innerHTML = ''; // limpar
+  // carregar histórico inicial
+  loadMessages(numero);
+  // start polling
+  if(pollingTimer) clearTimeout(pollingTimer);
+  pollingLoop();
+}
+
+/* -------------------------
+   MENSAGENS
+   ------------------------- */
+async function loadMessages(numero, after_id=0){
+  try{
+    const res = await fetch(`/api/chat/${numero}/messages/?after_id=${after_id}`);
+    const data = await res.json();
+    if(Array.isArray(data.mensagens) && data.mensagens.length){
+      renderMessages(data.mensagens);
+    } else if(after_id===0 && (!data.mensagens || data.mensagens.length===0)){
+      // se não tem msgs, mostra placeholder
+      el('#chatWindow').innerHTML = '<div style="text-align:center;color:#777;margin-top:30px">Inicie a conversa por aqui.</div>';
+    }
+  }catch(e){ console.error('loadMessages',e) }
+}
+
+function lastRenderedId(){
+  const msgs = el('#chatWindow').querySelectorAll('.bubble[data-id]');
+  if(!msgs.length) return 0;
+  return msgs[msgs.length-1].dataset.id;
+}
+
+function renderMessages(items){
+  const container = el('#chatWindow');
+  // garantir que items estejam em ordem (assumimos asc)
+  items.forEach(m=>{
+    // evitar duplicata
+    if(container.querySelector('.bubble[data-id="'+m.id+'"]')) return;
+    const div = document.createElement('div');
+    div.className = 'bubble ' + (m.direcao==='recebido' ? 'in' : 'out');
+    div.dataset.id = m.id;
+    let htmlText = '';
+    if(m.tipo==='text'){
+      htmlText = `<div class="text">${escapeHtml(m.texto)}</div>`;
+    } else if(m.tipo==='image' || m.tipo==='video' || m.tipo==='document'){
+      // suporte básico de preview: se arquivo estiver no servidor (arquivo.url)
+      if(m.arquivo_url){
+        if(m.tipo==='image') htmlText = `<div><img src="${m.arquivo_url}" style="max-width:280px;border-radius:6px"/></div>`;
+        else htmlText = `<div><a href="${m.arquivo_url}" target="_blank">Arquivo</a></div>`;
+      } else {
+        htmlText = `<div>[${m.tipo}]</div>`;
+      }
+    } else {
+      htmlText = `<div>[${m.tipo}]</div>`;
+    }
+    htmlText += `<span class="time">${formatDateTimeSmart(m.criado_em)}</span>`;
+    div.innerHTML = htmlText;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  });
+}
+
+/* -------------------------
+   POLLING LOOP
+   ------------------------- */
+async function pollingLoop(){
+  if(!currentChat) return;
+  try{
+    const after = lastRenderedId();
+    await loadMessages(currentChat, after);
+  }catch(e){ console.error('pollingLoop',e) }
+  pollingTimer = setTimeout(pollingLoop, POLL_INTERVAL);
+}
+
+/* -------------------------
+   SENDING MESSAGES
+   ------------------------- */
+async function sendMessage(text){
+  if(!currentChat) return;
+  const tempId = 'temp-' + Date.now();
+  // optimistic render
+  renderMessages([{ id: tempId, direcao: 'enviado', tipo:'text', texto: text, criado_em: new Date() }]);
+  // post
+  try{
+    const resp = await fetch(`/api/chat/${currentChat}/send/`, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+      body: JSON.stringify({ texto: text, temp_id: tempId })
+    });
+    const j = await resp.json();
+    if(resp.ok && j.message_id){
+      // substituir tempId pelo id real
+      const elTemp = document.querySelector('.bubble[data-id="'+tempId+'"]');
+      if(elTemp) elTemp.dataset.id = j.message_id;
+    } else {
+      const elTemp = document.querySelector('.bubble[data-id="'+tempId+'"]');
+      if(elTemp) elTemp.style.opacity = '0.6';
+      console.error('send error', j);
+    }
+  }catch(e){
+    console.error('send exception', e);
+    const elTemp = document.querySelector('.bubble[data-id="'+tempId+'"]');
+    if(elTemp) elTemp.style.opacity = '0.6';
+  }
+}
+
+/* -------------------------
+   UPLOAD MÍDIA
+   ------------------------- */
+async function uploadFile(file){
+  if(!currentChat) return;
+  const fd = new FormData();
+  fd.append('file', file);
+  // endpoint upload
+  const resp = await fetch(`/api/chat/${currentChat}/upload_media/`, {
+    method:'POST',
+    headers:{ 'X-CSRFToken': getCookie('csrftoken') },
+    body: fd
+  });
+  const j = await resp.json();
+  return j; // espera {status:'ok','message_id': id, 'arquivo_url': '...'}
+}
+
+/* -------------------------
+   UI HANDLERS
+   ------------------------- */
+el('#searchInput').addEventListener('input', (e)=> fetchConversations(e.target.value.trim()));
+
+els('.convo-item').forEach(x=>x.addEventListener('click',()=>{})); // noop
+
+// send button
+el('#btnSend').addEventListener('click', ()=>{
+  const v = el('#inputText').value.trim();
+  if(!v) return;
+  sendMessage(el('#inputText').value);
+  el('#inputText').value = '';
+  el('#inputText').style.height = 'auto';
+});
+
+// Enter / Shift+Enter behavior
+const inputText = el('#inputText');
+inputText.addEventListener('keydown', async (e)=>{
+  if(e.key==='Enter' && !e.shiftKey){
+    e.preventDefault();
+    const txt = inputText.value.trim();
+    if(!txt) return;
+    await sendMessage(txt);
+    inputText.value = '';
+    inputText.style.height = 'auto';
+  }
+});
+
+// auto-grow
+inputText.addEventListener('input', ()=>{
+  inputText.style.height = 'auto';
+  inputText.style.height = Math.min(inputText.scrollHeight, 120) + 'px';
+});
+
+// file input
+el('#fileInput').addEventListener('change', async (ev)=>{
+  const f = ev.target.files[0];
+  if(!f) return;
+  // optimistic placeholder
+  const tempId = 'temp-' + Date.now();
+  renderMessages([{ id: tempId, direcao:'enviado', tipo:'image', texto: '', criado_em: new Date(), arquivo_url: '' }]);
+  const res = await uploadFile(f);
+  if(res && res.message_id){
+    const elTemp = document.querySelector('.bubble[data-id="'+tempId+'"]');
+    if(elTemp) elTemp.dataset.id = res.message_id;
+    // optionally replace bubble content with preview if arquivo_url provided
+    if(res.arquivo_url && elTemp){
+      elTemp.innerHTML = `<div><img src="${res.arquivo_url}" style="max-width:280px;border-radius:6px"/></div><span class="time">${formatDateTimeSmart(new Date())}</span>`;
+    }
+    // reload messages immediately
+    loadMessages(currentChat, lastRenderedId());
+  } else {
+    console.error('upload failed', res);
+  }
+  el('#fileInput').value = '';
+});
+
+// emoji picker
+const emojiPicker = el('#emojiPicker');
+const emojiGrid = el('#emojiGrid');
+const emojis = ['😀','😁','😂','🤣','😊','😍','😘','😜','🤔','😎','😢','😭','😡','👍','👎','👏','🙏','🎉','❤️','🔥','🤖','🌟','💡','🎁','📸','📎','📄','📞','📍','✅','❌'];
+function buildEmojiGrid(){
+  emojiGrid.innerHTML = '';
+  emojis.forEach(e=>{
+    const b = document.createElement('div');
+    b.className='emoji-item';
+    b.textContent = e;
+    b.addEventListener('click', ()=> {
+      insertAtCursor(el('#inputText'), e);
+      emojiPicker.style.display = 'none';
+      el('#inputText').focus();
+    });
+    emojiGrid.appendChild(b);
+  });
+}
+function insertAtCursor(textarea, text) {
+  const start = textarea.selectionStart;
+  const end = textarea.selectionEnd;
+  const val = textarea.value;
+  textarea.value = val.substring(0, start) + text + val.substring(end);
+  textarea.selectionStart = textarea.selectionEnd = start + text.length;
+  textarea.dispatchEvent(new Event('input'));
+}
+el('#btnEmoji').addEventListener('click', (e)=>{
+  buildEmojiGrid();
+  emojiPicker.style.display = emojiPicker.style.display==='block' ? 'none' : 'block';
+  // posiciona próximo ao botão (já estilado)
+  el('#inputText').focus();
+});
+
+// initial load
+fetchConversations();
+</script>
+</body>
+</html>

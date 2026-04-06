@@ -1,0 +1,365 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Lista - Visitas{% endblock %}
+{% block content %}
+    <div class="container-xxl mt-4 bg-white rounded">
+        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Visitas</li>
+            </ol>
+        </nav>
+        <h1 class="mb-4 text-center">Listagem de Visitas</h1>
+        {% if messages %}
+            <div id="django-messages" data-messages='[
+                {% for message in messages %}
+                    {"text": "{{ message|escapejs }}", "tag": "{{ message.tags }}"}
+                    {% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]'></div>
+        {% endif %}
+        <a id="add-link" href="{% url 'adicionar-visita' %}">
+            <div class="col-2 add-div" data-bs-toggle="modal" data-bs-target="#loadingModal" title="Adicionar">
+                <i class="fas fa-plus"></i>Novo
+            </div>
+        </a>
+        <form method="GET" id="search-form">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3 search-div">
+                    <label class="form-label">Cidade:</label>
+                    <input class="form-control" type="text" name="search" id="search" placeholder="Digite o nome da cidade" value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-3 search-div">
+                    <label class="form-label">Empresa:</label>
+                    <select class="form-control" id="emp" name="emp">
+                        <option value="">Selecione uma empresa</option>
+                        {% for visita in visitas %}
+                            <option value="{{ visita.emp.id }}" {% if request.GET.emp == visita.emp.id|stringformat:"s" %}selected{% endif %}>
+                                {{ visita.emp }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 search-div">
+                    <label class="form-label">Colaborador:</label>
+                    <select name="col" id="col" class="form-control">
+                        <option value="">Selecione</option>
+                        {% for colaborador in colaboradores %}
+                            <option value="{{ colaborador.id }}" {% if request.GET.col == colaborador.id|stringformat:"s" %}selected{% endif %}>{{ colaborador.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Status:</label>
+                    <select name="sit" id="sit" class="form-control">
+                        <option value="">Selecione</option>
+                        <option value="Pendente" {% if request.GET.sit == 'Pendente' %}selected{% endif %}>Pendente</option>
+                        <option value="Realizada" {% if request.GET.sit == 'Realizada' %}selected{% endif %}>Realizada</option>
+                    </select>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Data:</label>
+                    <select class="form-control" id="usar-data" name="por_dt">
+                        <option value="Sim" {% if request.GET.por_dt == 'Sim' %}selected{% endif %}>Sim</option>
+                        <option value="Nao" {% if request.GET.por_dt == 'Nao' %}selected{% endif %}>Não</option>
+                    </select>
+                </div>
+                <div class="col-md-3 search-div">
+                    <div class="row g-3">
+                        <div class="col">
+                            <label class="form-label">De:</label>
+                            <input class="form-control" type="text" name="dt_ini" id="data_inicio1" value="{{ request.GET.dt_ini }}">
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Até:</label>
+                            <input class="form-control" type="text" name="dt_fim" id="data_fim1" value="{{ request.GET.dt_fim }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Reg.:</label>
+                    <select class="form-control" id="qtd_reg" name="reg">
+                        <option value="10" {% if request.GET.reg == '10' %}selected{% endif %}>10</option>
+                        <option value="20" {% if request.GET.reg == '20' %}selected{% endif %}>20</option>
+                        <option value="30" {% if request.GET.reg == '30' %}selected{% endif %}>30</option>
+                        <option value="40" {% if request.GET.reg == '40' %}selected{% endif %}>40</option>
+                        <option value="50" {% if request.GET.reg == '50' %}selected{% endif %}>50</option>
+                        <option value="todas" {% if request.GET.reg == 'todas' %}selected{% endif %}>Todas</option>
+                    </select>
+                </div>
+                <div class="col search-div d-flex justify-content-start">
+                    <button class="btn btn-secondary" title="Consultar visitas por data" type="submit" id="data-btn" data-bs-toggle="modal" data-bs-target="#loadingModal">🔎</button>
+                </div>
+            </div>
+        </form>
+        <form id="multi-form" style="margin-top: 10px;">
+            {% csrf_token %}
+            <div class="table-container">
+                <table class="table table-bordered table-responsive-md table-rounded table-striped" id="tabelas-lista">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col" style="text-align: center; cursor: pointer;" onclick="toggleSelectAll()">
+                                <input type="checkbox" class="form-check-input" id="select-all" onclick="event.stopPropagation(); toggleSelectAll();">
+                            </th>
+                            <th scope="col">Opções</th>
+                            <th scope="col" style="align-items: center;">ID - Empresa</th>
+                            <th scope="col" style="align-items: center;">Cidade</th>
+                            <th scope="col" style="align-items: center;">Serviço</th>
+                            <th scope="col" style="text-align: center;">Situação</th>
+                            <th scope="col" style="text-align: center;">Colaborador</th>
+                            <th scope="col" style="text-align: center; width: 11%;">Dt. Visita</th>
+                            <th scope="col" style="text-align: center; width: 11%;">Px. Visita</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for visita in visitas %}
+                            <tr>
+                                {% if visita.sit == 'Pendente' %}
+                                    <td style="text-align: center; padding-top: 20px; cursor: pointer;" onclick="toggleTaskCheckbox(this)">
+                                        <input type="checkbox" class="form-check-input task-checkbox" name="multi" value="{{ visita.id }}" onclick="event.stopPropagation(); checkIfAllSelected(); updateMassChangesButton();">
+                                    </td>
+                                    <td style="width: 80px;">
+                                        <span>
+                                            <i class="fas fa-trash" title="Deletar Visita" data-bs-toggle="modal" data-bs-target="#modal-{{ visita.id }}"></i>
+                                        </span>
+
+                                        <!-- Modal ÚNICO para cada membro -->
+                                        <div class="modal fade" id="modal-{{ visita.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalLabel-{{ visita.id }}" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content">
+                                                    <div class="modal-header titulo-modal">
+                                                        <h1 class="modal-title fs-5" id="modalLabel-{{ visita.id }}">
+                                                            <i class="fa-regular fa-circle-question"></i> Confirmação!
+                                                        </h1>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>Você confirma a EXCLUSÃO DA VISITA A EMPRESA <strong>{{ visita.emp }}</strong>?</p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <a href="{% url 'deletar-visita' visita.id %}">
+                                                            <button type="button" class="btn btn-primary">
+                                                                <u>S</u>im
+                                                            </button>
+                                                        </a>
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><u>N</u>ão</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <a href="{% url 'atualizar-visita' visita.id %}"><span><i class="fas fa-edit" title="Editar Visita" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                        <a href="{% url 'clonar-visita' visita.id %}"><span><i class="fa-solid fa-clone" title="Clonar Visita" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                        <a href="{% url 'finalizar-visita' visita.id %}"><span><i class="fas fa-check" title="Finalizar Visita" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                    <td style="align-items: center;">{{ visita.emp }}</td>
+                                    <td style="align-items: center;">{{ visita.emp.cidade }}</td>
+                                    <td style="align-items: center;">{{ visita.servico }}</td>
+                                    <td style="align-items: center;">
+                                        <div style="text-align: center; background-color: #005eff; color: white; border-radius: 20px; margin-top: 5px; padding-left: 10px; padding-right: 10px;">
+                                            <strong>{{ visita.sit }}</strong>
+                                        </div>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        {% for colaborador in visita.colaboradores.all %}
+                                            {{ colaborador.nome_colaborador }}
+                                            {% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td style="text-align: center;">{{ visita.dt_visita }}</td>
+                                    <td style="text-align: center;">{{ visita.px_visita }}</td>
+                                {% else %}
+                                    <td style="text-align: center; padding-top: 20px; cursor: pointer;" onclick="toggleTaskCheckbox(this)">
+                                        <input type="checkbox" class="form-check-input task-checkbox" name="multi" value="{{ visita.id }}" onclick="event.stopPropagation(); checkIfAllSelected(); updateMassChangesButton();">
+                                    </td>
+                                    <td style="width: 80px;">
+                                        <a href="{% url 'clonar-visita' visita.id %}"><span><i class="fa-solid fa-clone" title="Clonar Visita" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                        <a href="{% url 'finalizar-visita' visita.id %}"><span><i class="fas fa-reply" title="Reagendar Visita" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                    </td>
+                                    <td style="align-items: center;">{{ visita.emp }}</td>
+                                    <td style="align-items: center;">{{ visita.emp.cidade }}</td>
+                                    <td style="align-items: center;">{{ visita.servico }}</td>
+                                    <td style="align-items: center;">
+                                        <div style="text-align: center; background-color: #3CB371; color: white; border-radius: 20px; margin-top: 5px; padding-left: 10px; padding-right: 10px;">
+                                            <strong>{{ visita.sit }}</strong>
+                                        </div>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        {% for colaborador in visita.colaboradores.all %}
+                                            {{ colaborador.nome_colaborador }}
+                                            {% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td style="text-align: center;">{{ visita.dt_visita }}</td>
+                                    <td style="text-align: center;">{{ visita.px_visita }}</td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="9" class="me-auto" style="text-align: center;">
+                                    Nenhuma visita encontrada.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 10px;">
+                <button type="button" disabled id="update-selected" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#updateModal">
+                    Ações em Massa
+                </button>
+                <button type="button" style="margin-left: 10px;" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#gerarVisitasModal">
+                    Visitas em Massa
+                </button>
+            </div>
+        </form>
+        <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" id="form-visitas" action="{% url 'atualizar_visitas_em_massa' %}">
+                        {% csrf_token %}
+                        <div class="modal-header" style="background-color: #191919;">
+                            <h5 class="modal-title" id="updateModalLabel" style="color: white;"><i class="fa-solid fa-book-open"></i> Alterar Visitas em Massa</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Visitas Selecionadas: <span id="selected-count"></span> Visita(s).</p>
+                            <hr>
+                            <div id="multi-hidden-container"></div>
+                            <div class="col-auto">
+                                <label for="nome_emp_cli" style="margin-top: 10px;">Nova Empresa:</label>
+                                <select name="empresa" id="nome_emp_cli" class="form-control" style="width: 100%;">
+                                    {% for visita in visitas.objects.all %}
+                                        <option value="{{ visita.id }}">{{ visita.emp }}</option>
+                                    {% endfor %}
+                                </select>
+                                <label for="colaborador" style="margin-top: 10px;">Novo Colaborador:</label>
+                                <select name="colaborador" id="colaborador_select" class="form-control select2-multiple" style="width: 100%;" multiple="multiple">
+                                    {% for colaborador in colaboradores %}
+                                        {% if colaborador.situacao == "Ativo" %}<option value="{{ colaborador.id }}">{{ colaborador.nome_colaborador }}</option>{% endif %}
+                                    {% endfor %}
+                                </select>
+                                <div class="form-check form-switch" style="margin-top: 10px;">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="switchData" name="switchData">
+                                    <label class="form-label" for="switchData">Habilitar Datas:</label> <br>
+                                    <label class="form-label" for="dtVisita">Nova Data:</label>
+                                    <input class="form-control" type="text" name="dt_visita" id="dtVisita" disabled>
+                                    <label class="form-label" for="pxVisita">Px. Visita:</label>
+                                    <input class="form-control" type="text" name="px_visita" id="pxVisita" disabled>
+                                </div>
+                                <div class="form-check form-switch" style="margin-top: 10px;">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="switchvisita" name="switchVisita">
+                                    <label class="form-check-label" for="switchvisita">Finalizar Visitas</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-success" data-bs-toggle="modal" id="botao-atualizar" data-bs-target="#loadingModal">Atualizar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="gerarVisitasModal" tabindex="-1" aria-labelledby="gerarVisitasModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header" style="background-color: #191919;">
+                        <h5 class="modal-title" id="gerarVisitasModalLabel" style="color: white;"><i class="fa-solid fa-book-open"></i> Gerar Visitas por Cidade</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="POST" id="createForm" action="{% url 'gerar_visitas' %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="cidade_origem" class="form-label">Cidade de Origem:</label>
+                                <input type="text" name="cidade_origem" id="cidade_origem" class="form-control" required>
+                                <input type="hidden" id="id_latitude" name="latitude">
+                                <input type="hidden" id="id_longitude" name="longitude">
+                            </div>
+                            <label for="colaboradores">Selecione os Colaboradores:</label>
+                            <select name="colaboradores" class="form-control select2-multiple" id="colaboradores" multiple="multiple">
+                                {% for colaborador in colaboradores %}
+                                    {% if colaborador.situacao == "Ativo" %}<option value="{{ colaborador.id }}">{{ colaborador.nome_colaborador }}</option>{% endif %}
+                                {% endfor %}
+                            </select>
+                            <div class="d-flex justify-content-end" style="margin-top: 40px;">
+                                <button type="button" class="btn btn-success" id="openModalBtn1">Gerar Visitas</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="staticBackdrop2" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header titulo-modal">
+                        <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                    </div>
+                    <div class="modal-body">
+                        <p style="font-size: 16px;">Este procedimento irá gerar visitas para todas as empresas que possuem a cidade informada no formulário.<br>Deseja mesmo continuar?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" id="confirmBtn1" data-bs-toggle="modal" data-bs-target="#loadingModal"><u>S</u>im</button>
+                        <button type="button" class="btn btn-secondary" id="btnRecusa1" data-bs-dismiss="modal"><u>N</u>ão</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-3 text-justify">
+            <strong>Visitas Pendentes Listadas: {{ visitas_pendentes }}</strong><br>
+            <strong>Visitas Realizadas Listadas: {{ visitas_realizadas }}</strong><br>
+            <strong>Total de Visitas Listadas: {{ visitas|length }}</strong><br>
+        </div>
+        <nav aria-label="Page navigation example" style="padding-bottom: 1px;">
+            <ul class="pagination justify-content-center">
+                {% if visitas.number > 1 and visitas.number > 3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="First">
+                            <span aria-hidden="true" style="color: #8b008b;">1</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% if visitas.number > 4 %}
+                    <li class="page-item disabled">
+                        <a class="page-link">...</a>
+                    </li>
+                {% endif %}
+                {% for num in visitas.paginator.page_range %}
+                    {% if num >= visitas.number|add:'-2' and num <= visitas.number|add:'2' %}
+                        {% if visitas.number == num %}
+                            <li class="page-item active" aria-current="page">
+                                <span class="page-link" style="background-color: #8b008b; color: white;">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" style="color: #8b008b;" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+                {% if visitas.number < visitas.paginator.num_pages|add:'-3' %}
+                    <li class="page-item disabled">
+                        <a class="page-link">...</a>
+                    </li>
+                {% endif %}
+                {% if visitas.number < visitas.paginator.num_pages and visitas.number < visitas.paginator.num_pages|add:'-2' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ visitas.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <span aria-hidden="true" style="color: #8b008b;">{{ visitas.paginator.num_pages }}</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal border-0 d-flex align-items-center">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Lista - Chamados{% endblock %}
+{% block content %}
+    <div class="container-xxl mt-4 bg-white rounded">
+        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chamados</li>
+            </ol>
+        </nav>
+        <h1 class="mb-4 text-center">Listagem de Chamados</h1>
+        {% if messages %}
+            <div id="django-messages" data-messages='[
+                {% for message in messages %}
+                    {"text": "{{ message|escapejs }}", "tag": "{{ message.tags }}"}
+                    {% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]'></div>
+        {% endif %}
+        <a id="add-link" href="{% url 'adicionar-chamado' %}">
+            <div class="col-2 add-div" data-bs-toggle="modal" data-bs-target="#loadingModal" title="Adicionar">
+                <i class="fas fa-plus"></i>Novo
+            </div>
+        </a>
+        <form method="GET" id="search-form">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Filtro:</label>
+                    <select name="tp" id="tp" class="form-control">
+                        <option value="desc" {% if request.GET.tp == 'desc' %}selected{% endif %}>Descrição</option>
+                        <option value="cod" {% if request.GET.tp == 'cod' %}selected{% endif %}>Código</option>
+                    </select>
+                </div>
+                <div class="col-md-2 search-div">
+                    <label class="form-label">Conteúdo:</label>
+                    <input class="form-control" type="text" name="search" id="search" placeholder="Digite o termo de busca" value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Status:</label>
+                    <select name="sit" id="sit" class="form-control">
+                        <option value="">Selecione</option>
+                        <option value="TERMINADO" {% if request.GET.sit == 'TERMINADO' %}selected{% endif %}>TERMINADO</option>
+                        <option value="ABERTO" {% if request.GET.sit == 'ABERTO' %}selected{% endif %}>ABERTO</option>
+                    </select>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Data:</label>
+                    <select class="form-control" id="usar-data" name="por_dt">
+                        <option value="Sim" {% if request.GET.por_dt == 'Sim' %}selected{% endif %}>Sim</option>
+                        <option value="Nao" {% if request.GET.por_dt == 'Nao' %}selected{% endif %}>Não</option>
+                    </select>
+                </div>
+                <div class="col-md-3 search-div">
+                    <div class="row">
+                        <div class="col">
+                            <label class="form-label">De:</label>
+                            <input class="form-control" type="text" name="dt_ini" id="data_inicio1" value="{{ request.GET.dt_ini }}">
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Até:</label>
+                            <input class="form-control" type="text" name="dt_fim" id="data_fim1" value="{{ request.GET.dt_fim }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Reg.:</label>
+                    <select class="form-control" id="qtd_reg" name="reg">
+                        <option value="10" {% if request.GET.reg == '10' %}selected{% endif %}>10</option>
+                        <option value="20" {% if request.GET.reg == '20' %}selected{% endif %}>20</option>
+                        <option value="30" {% if request.GET.reg == '30' %}selected{% endif %}>30</option>
+                        <option value="40" {% if request.GET.reg == '40' %}selected{% endif %}>40</option>
+                        <option value="50" {% if request.GET.reg == '50' %}selected{% endif %}>50</option>
+                        <option value="todas" {% if request.GET.reg == 'todas' %}selected{% endif %}>Todas</option>
+                    </select>
+                </div>
+                <div class="col search-div d-flex justify-content-start">
+                    <button class="btn btn-secondary" title="Consultar chamados por data" type="submit" id="data-btn" data-bs-toggle="modal" data-bs-target="#loadingModal">🔎</button>
+                </div>
+            </div>
+        </form>
+        <div class="table-container">
+            <table class="table table-bordered table-responsive-md table-rounded table-striped" id="tabelas-lista" style="margin-top: 10px;">
+                <thead thead class="table-dark">
+                    <tr>
+                        <th scope="col">Opções</th>
+                        <th scope="col" style="align-items: center;">Código</th>
+                        <th scope="col" style="align-items: center;">Situação</th>
+                        <th scope="col" style="align-items: center;">Empresa</th>
+                        <th scope="col" style="align-items: center;">Solicitante</th>
+                        <th scope="col" style="align-items: center; width: 10%;">Nº AnyDesk</th>
+                        <th scope="col" style="align-items: center;">Problema</th>
+                        <th scope="col" style="text-align: center;">Dt. Abert.</th>
+                        <th scope="col" style="text-align: center; width: 10%;">Dt. Término.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for chamado in chamados %}
+                        <tr>
+                            {% if chamado.situacao == 'ABERTO' %}
+                                <td style="width: 105px;">
+                                    <span><i class="fas fa-trash" title="Deletar Chamado" data-bs-toggle="modal" data-bs-target="#staticBackdrop" id="openModalBtn"></i></span>
+                                    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header titulo-modal">
+                                                    <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Você confirma a EXCLUSÃO DO CHAMADO?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <a href="{% url 'deletar-chamado' chamado.id %}">
+                                                        <button type="button" class="btn btn-primary" id="confirmBtn" data-bs-toggle="modal" data-bs-target="#loadingModal">
+                                                            <u>S</u>im
+                                                        </button>
+                                                    </a>
+                                                    <button type="button" class="btn btn-secondary" id="btnRecusa" data-bs-dismiss="modal"><u>N</u>ão</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'atualizar-chamado' chamado.id %}"><span><i class="fas fa-edit" title="Editar Chamado" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                    <a href="{% url 'alterar-status' chamado.id %}"><span><i class="fas fa-check" data-bs-toggle="modal" title="Finalizar Chamado" data-bs-target="#loadingModal"></i></span></a>
+                                </td>
+                                <td style="align-items: center;">{{ chamado.id }}</td>
+                                <td style="align-items: center;">
+                                    <div style="text-align: center; background-color: #005eff; color: white; border-radius: 20px; margin-top: 5px; padding-left: 10px; padding-right: 10px;">
+                                        <strong>{{ chamado.situacao }}</strong>
+                                    </div>
+                                </td>
+                            {% else %}
+                                <td style="width: 105px;">
+                                    <span><i class="fas fa-trash" title="Deletar Chamado" data-bs-toggle="modal" data-bs-target="#staticBackdrop" id="openModalBtn"></i></span>
+                                    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header titulo-modal">
+                                                    <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Você confirma a EXCLUSÃO DO CHAMADO?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <a href="{% url 'deletar-chamado' chamado.id %}">
+                                                        <button type="button" class="btn btn-primary" id="confirmBtn" data-bs-toggle="modal" data-bs-target="#loadingModal">
+                                                            <u>S</u>im
+                                                        </button>
+                                                    </a>
+                                                    <button type="button" class="btn btn-secondary" id="btnRecusa" data-bs-dismiss="modal"><u>N</u>ão</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'alterar-status' chamado.id %}"><span><i class="fas fa-reply" data-bs-toggle="modal" title="Reabrir Chamado" data-bs-target="#loadingModal"></i></span></a>
+                                    <span>
+                                        <i type="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop{{ chamado.id }}" id="openModalBtn" class="fa-solid fa-print" title="Imprimir Chamado"></i>
+                                    </span>
+                                    <div class="modal fade" id="staticBackdrop{{ chamado.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel{{ chamado.id }}" aria-hidden="true" data-chamado-id="{{ chamado.id }}">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header titulo-modal">
+                                                    <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                                                    <button type="button" class="btn-close" id="fecharBtn" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Qual formato de impressão do CHAMADO?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <a href="{% url 'gerar_pdf_chamado_a4' chamado.id %}" target="_blank" class="a4-btn" data-bs-dismiss="modal">
+                                                        <button type="button" class="btn btn-primary" id="a4Btn">
+                                                            <span><i class="fa-solid fa-print" style="color: white;" title="Imprimir Chamado A4"></i></span>
+                                                            <u>P</u>adrão
+                                                        </button>
+                                                    </a>
+                                                    <a href="{% url 'gerar_pdf_chamado_cupom' chamado.id %}" target="_blank" class="cupom-btn" data-bs-dismiss="modal">
+                                                        <button type="button" class="btn btn-secondary" id="cupomBtn">
+                                                            <span><i class="fa-solid fa-print" style="color: white;" title="Imprimir Chamado Cupom"></i></span>
+                                                            <u>C</u>upom
+                                                        </button>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="align-items: center;">{{ chamado.id }}</td>
+                                <td style="align-items: center;">
+                                    <div style="text-align: center; background-color: #3CB371; color: white; border-radius: 20px; margin-top: 5px; padding-left: 10px; padding-right: 10px;">
+                                        <strong>{{ chamado.situacao }}</strong>
+                                    </div>
+                                </td>
+                            {% endif %}
+                            <td style="align-items: center;">{{ chamado.nome_empresa }}</td>
+                            <td style="align-items: center;">{{ chamado.nome_responsavel }}</td>
+                            <td style="align-items: center;">{{ chamado.anydesk }}</td>
+                            <td style="align-items: center;">{{ chamado.problema }}</td>
+                            <td style="text-align: center;">{{ chamado.dt_abert }}</td>
+                            {% if chamado.situacao == 'ABERTO' %}
+                                <td style="text-align: center;">
+                                    {{ chamado.dt_termino }}
+                                </td>
+                            {% else %}
+                                <td style="text-align: center;">
+                                    {{ chamado.dt_termino }}
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="me-auto" style="text-align: center;">
+                            Nenhuma chamado encontrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-3 text-justify">
+            <strong>Chamados Abertos: {{ chamados_abertos }}</strong><br>
+            <strong>Chamados Terminados: {{ chamados_terminados }}</strong><br>
+            <strong>Total de Chamados: {{ chamados|length }}</strong><br>
+        </div>
+        <nav aria-label="Page navigation example" style="padding-bottom: 1px;">
+            <ul class="pagination justify-content-center">
+                {% if chamados.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ chamados.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Previous">
+                            <span aria-hidden="true" style="color: #8b008b;">&laquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" aria-label="Previous">
+                            <span aria-hidden="true" style="color: #8b008b;">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% for num in chamados.paginator.page_range %}
+                    {% if chamados.number == num %}
+                        <li class="page-item active" aria-current="page">
+                            <span class="page-link" style="background-color: #8b008b; color: white;">{{ num }}</span>
+                        </li>
+                    {% elif num > chamados.number|add:'-3' and num < chamados.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" style="color: #8b008b;" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if chamados.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ chamados.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Next">
+                            <span aria-hidden="true" style="color: #8b008b;">&raquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" aria-label="Next">
+                            <span aria-hidden="true" style="color: #8b008b;">&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+
+    <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal border-0 d-flex align-items-center">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Adiciona os eventos de clique aos botões de impressão
+            $('body').on('click', '.a4-btn', function(event) {
+                openAndPrint1(event);
+            });
+
+            $('body').on('click', '.cupom-btn', function(event) {
+                openAndPrint(event);
+            });
+
+            // Captura eventos de teclado
+            $(document).on('keydown', function(e) {
+                var keyCode = e.which || e.keyCode;
+
+                // Verifica qual modal está aberto e captura o ID do chamado
+                $('.modal.show').each(function() {
+                    var modalId = $(this).attr('id'); // Obtém o ID do modal aberto
+
+                    if (keyCode === 80) { // 'P' key
+                        e.preventDefault();
+                        $('#' + modalId + ' .a4-btn').trigger('click'); // Aciona o botão "Padrão"
+                    } else if (keyCode === 67) { // 'C' key
+                        e.preventDefault();
+                        $('#' + modalId + ' .cupom-btn').trigger('click'); // Aciona o botão "Cupom"
+                    } else if (keyCode === 27) { // 'ESC' key
+                        e.preventDefault();
+                        $('#' + modalId + ' #fecharBtn').trigger('click'); // Aciona o botão de fechar
+                    }
+                });
+            });
+
+            function openAndPrint(event) {
+                event.preventDefault(); // Previne que o link seja aberto automaticamente
+
+                var link = $(event.currentTarget).attr('href'); // Usa jQuery para obter o href do link
+                var printWindow = window.open(link, '_blank'); // Abre o link em uma nova aba
+
+                // Quando a nova aba for carregada
+                $(printWindow).on('load', function() {
+                    printWindow.focus(); // Garante que a nova aba esteja em foco
+                    printWindow.print(); // Aciona a função de impressão
+
+                    // Fecha a janela após 30 segundos
+                    setTimeout(function() {
+                        printWindow.close();
+                    }, 30000); // Fecha a aba após 30 segundos
+                });
+            }
+
+            function openAndPrint1(event) {
+                event.preventDefault(); // Previne que o link seja aberto automaticamente
+
+                var link = $(event.currentTarget).attr('href'); // Usa jQuery para obter o href do link
+                var printWindow = window.open(link, '_blank'); // Abre o link em uma nova aba
+
+                // Quando a nova aba for carregada
+                // $(printWindow).on('load', function() {
+                //     printWindow.focus(); // Garante que a nova aba esteja em foco
+                //     printWindow.print(); // Aciona a função de impressão
+                // });
+            }
+        });
+    </script>
+
+{% endblock %}

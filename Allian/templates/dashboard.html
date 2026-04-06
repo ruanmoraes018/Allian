@@ -2,56 +2,59 @@
 {% load static %}
 {% block title %}Allian - Dashboard{% endblock %}
 {% block content %}
-    <div class="container mt-4 bg-white rounded">
-        <h1 class="text-center" style="font-size: 30px; color:white;">Dashboard</h1>
-
+    <div class="container-xxl mt-4 bg-white rounded">
+        <h1 class="text-center" style="font-size: 30px;">Dashboard</h1>
         {% if messages %}
-            {% for message in messages %}
-                {% if message.tags == 'success' %}
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div class="message-content">
-                                {{ message }}
-                            </div>
-                            <button type="button" class="btn-close" data-dismiss="alert" aria-label="Fechar"></button>
-                        </div>
-                        <div class="progress" style="height: 4px;">
-                            <div class="progress-bar bg-success" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-                {% endif %}
-            {% endfor %}
+            <div id="django-messages" data-messages='[
+                {% for message in messages %}
+                    {"text": "{{ message|escapejs }}", "tag": "{{ message.tags }}"}
+                    {% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]'></div>
         {% endif %}
         <div class="row-g3">
             <div class="container_tabela_tarefas text-center">
-                <h4 class="text-center">Tarefas do Dia ({{ data_atual|date:"d/m" }})</h4>
-                <table class="table table-bordered">
+                <h4 class="text-center"><i class="fa-solid fa-table-list"></i> Tarefas do Dia ({{ data_atual|date:"d/m" }})</h4>
+                <table class="table table-bordered" id="div-tarefas">
                     <thead thead class="table-dark">
                         <tr>
-                            <th scope="col" class="espaco-th"> Atividade</th>
-                            <th scope="col" class="espaco-th"> Colaborador</th>
-                            <th scope="col" class="espaco-th">Data</th>
-                            <th scope="col" class="espaco-th">Status</th>
+                            <th scope="col" class="espaco-th">Atividade</th>
+                            <th scope="col" class="espaco-th">Colaborador</th>
+                            <th scope="col" class="espaco-th" style="width: 13.5%;">Status</th>
+                            <th scope="col" class="espaco-th" style="width: 12%;">Dt. Criação</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% if tarefas %}
                             {% for tarefa in tarefas %}
                                 <tr>
-                                    <td class="espaco-td">{{ forloop.counter }}. {{ tarefa.atividade }}</td>
-                                    <td class="espaco-td">{{ tarefa.colaborador }}</td>
-                                    <td class="espaco-td">{{ tarefa.data_realizacao|date:"d/m/y | H:i" }}</td>
-                                    {% if tarefa.finalizada == 'pendente' %}
-                                    <td class="espaco-td task-item"><i class="fa-sharp fa-solid fa-clock"></i> {{ tarefa.finalizada }}</td>
+                                    <td class="espaco-td">{{ tarefa.atividade }}</td>
+                                    <td class="espaco-td">
+                                        {% for colaborador in tarefa.colaboradores.all %}
+                                            {{ colaborador.nome_colaborador }}
+                                            {% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    {% if tarefa.finalizada == 'Pendente' or tarefa.finalizada == 'pendente' %}
+                                        <td class="espaco-td">
+                                            <div style="text-align: center; background-color: #005eff; color: white; border-radius: 20px; padding-left: 10px; padding-right: 10px;">
+                                                <strong><i class="fa-sharp fa-solid fa-clock"></i> {{ tarefa.finalizada }}</strong>
+                                            </div>
+                                        </td>
+                                        <td class="espaco-td">{{ tarefa.data_realizacao|date:"d/m/y | H:i" }}</td>
                                     {% else %}
-                                    <td class="espaco-td task-item done"><i class="fa-sharp fa-solid fa-circle-check"></i> {{ tarefa.finalizada }}</td>
+                                        <td class="espaco-td">
+                                            <div style="text-align: center; background-color: #3CB371; color: white; border-radius: 20px; padding-left: 10px; padding-right: 10px;">
+                                                <strong><i class="fa-sharp fa-solid fa-circle-check"></i> {{ tarefa.finalizada }}</strong>
+                                            </div>
+                                        </td>
+                                        <td class="espaco-td">{{ tarefa.data_realizacao|date:"d/m/y | H:i" }}</td>
                                     {% endif %}
                                 </tr>
-
                             {% endfor %}
                         {% else %}
                             <tr>
-                                <td colspan="5" class="espaco-td">Nenhuma tarefa encontrada.</td>
+                                <td colspan="6" class="espaco-td">Nenhuma tarefa do dia.</td>
                             </tr>
                         {% endif %}
                     </tbody>
@@ -60,14 +63,13 @@
                     <strong>Total de Tarefas no Dia: {{ tarefas|length }}</strong>
                 </div>
             </div>
-
             <div class="container_tabela_aniversariantes text-center">
-                <h4 class="text-center">Aniversariantes do Dia ({{ data_atual|date:"d/m" }})</h4>
+                <h4 class="text-center"><i class="fa-solid fa-cake-candles"></i> Aniversariantes do Dia ({{ data_atual|date:"d/m" }})</h4>
                 <table class="table table-bordered">
                     <thead thead class="table-dark">
                         <tr>
                             <th scope="col" class="espaco-th">Nome</th>
-                            <th scope="col" class="espaco-th">Empresa</th>
+                            <th scope="col" class="espaco-th">ID - Empresa</th>
                             <th scope="col" class="espaco-th">Aniversário</th>
                         </tr>
                     </thead>
@@ -75,9 +77,9 @@
                         {% if membros %}
                             {% for membro in membros %}
                                 <tr>
-                                    <td class="espaco-td">{{ membro.nome }}</td>
+                                    <td class="espaco-td"><img src="{% static 'img/festa.gif' %}" id='gifs' title="Aniversariante do dia"> {{ membro.nome }}</td>
                                     <td class="espaco-td">{{ membro.empresa_cliente }}</td>
-                                    <td class="espaco-td">{{ membro.data_aniversario|date:"d/m" }}</td>
+                                    <td class="espaco-td">{{ membro.data_aniversario|slice:":5" }}</td>
                                 </tr>
                             {% endfor %}
                         {% else %}
@@ -91,6 +93,276 @@
                     <strong>Total de Aniversariantes no Dia: {{ membros|length }}</strong>
                 </div>
             </div>
+            <div class="container_tabela_visitas text-center">
+                <h4 class="text-center"><i class="fa-solid fa-route"></i> Visitas do Dia ({{ data_atual|date:"d/m" }})</h4>
+                <table class="table table-bordered">
+                    <thead thead class="table-dark">
+                        <tr>
+                            <th scope="col" class="espaco-th">ID - Empresa</th>
+                            <th scope="col" class="espaco-th" style="width: 15%;">Situação</th>
+                            <th scope="col" class="espaco-th" style="width: 12%;">Dt. Visita</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if visitas %}
+                            {% for visita in visitas %}
+                                <tr>
+                                    <td class="espaco-td"><img src="{% static 'img/limpeza.gif' %}" id='gifs' title="Cliente visitado no dia"> {{ visita.emp }}</td>
+                                    {% if visita.sit == 'Pendente' %}
+                                        <td class="espaco-td">
+                                            <div style="text-align: center; background-color: #005eff; color: white; border-radius: 20px; padding-left: 10px; padding-right: 10px;">
+                                                <strong><i class="fa-sharp fa-solid fa-clock"></i> {{ visita.sit }}</strong>
+                                            </div>
+                                        </td>
+                                    {% else %}
+                                        <td class="espaco-td">
+                                            <div style="text-align: center; background-color: #3CB371; color: white; border-radius: 20px; padding-left: 10px; padding-right: 10px;">
+                                                <strong><i class="fa-sharp fa-solid fa-circle-check"></i> {{ visita.sit }}</strong>
+                                            </div>
+                                        </td>
+                                    {% endif %}
+                                    <td class="espaco-td">{{ visita.dt_visita }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="espaco-td">Nenhuma visita do dia.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+                <div class="mt-3 text-justify">
+                    <strong>Total de Visitas no Dia: {{ visitas|length }}</strong>
+                </div>
+            </div>
+            <div class="row">
+                <!-- Gráfico 1 -->
+                <div class="col-sm-6 mb-3">
+                    <div class="card">
+                        <div class="card-header text-center fw-bold">
+                            Tarefas por Colaborador ({{ primeiro_dia|date:"d/m" }} - {{ ultimo_dia|date:"d/m" }})
+                        </div>
+                        <div class="card-body text-center" style="height: 400px;">
+                            <canvas id="meuGrafico"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico 2 -->
+                <div class="col-sm-6 mb-3">
+                    <div class="card">
+                        <div class="card-header text-center fw-bold">
+                            Tarefas por Cliente ({{ primeiro_dia|date:"d/m" }} - {{ ultimo_dia|date:"d/m" }})
+                        </div>
+                        <div class="card-body text-center" style="height: 400px;">
+                            <canvas id="graficoTarefasPorCliente" style="margin-top: 0;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                const ctx = document.getElementById('meuGrafico').getContext('2d');
+                Chart.defaults.color = 'black';
+
+                // Função para gerar cores alternadas
+                function generateColors(count, color1, color2) {
+                    const colors = [];
+                    for (let i = 0; i < count; i++) {
+                        colors.push(i % 2 === 0 ? color1 : color2);
+                    }
+                    return colors;
+                }
+
+                const labels = {{ labels|safe }};
+                const dataResolvidas = {{ data_resolvidas|safe }};
+                const dataPendentes = {{ data_pendentes|safe }};
+
+                const meuGrafico = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Tarefas Resolvidas',
+                                data: dataResolvidas,
+                                backgroundColor: generateColors(dataResolvidas.length, 'rgba(128, 0, 128, 1)', 'rgba(147, 112, 219, 1)'), // Verde claro e escuro
+                                borderColor: 'rgba(147, 112, 219, 1)',
+                                borderWidth: 1,
+                            },
+                            {
+                                label: 'Tarefas Pendentes',
+                                data: dataPendentes,
+                                backgroundColor: generateColors(dataPendentes.length, 'rgba(148, 0, 211, 1)', 'rgba(75, 0, 130, 1 )'), // Azul claro e escuro
+                                borderColor: 'rgba(75, 0, 130, 1 )',
+                                borderWidth: 1,
+                            }
+                        ]
+                    },
+                    options: {
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const datasetLabel = context.dataset.label || '';
+                                        const value = context.raw || 0;
+                                        return `${datasetLabel}: ${value.toLocaleString()}`;
+                                    }
+                                }
+                            },
+                            legend: {
+                                position: 'left',
+                                labels: {
+                                    font: { size: 18 },
+                                },
+                            },
+                            // title: {
+                            //     display: true,
+                            //     text: 'Tarefas por Colaborador ({{ primeiro_dia|date:"d/m" }} - {{ ultimo_dia|date:"d/m" }})',
+                            //     font: { color: 'red', size: 20, family: 'Times New Roman' },
+                            //     padding: { bottom: 30 }
+                            // }
+                        },
+                        responsive: true,
+                        maintainAspectRatio: false
+                    },
+                    plugins: [{
+                        id: 'custom-legend',
+                        afterDraw: function(chart) {
+                            const ctx = chart.ctx;
+                            const legendItems = chart.legend.legendItems;
+
+                            legendItems.forEach((legend, index) => {
+                                const { fillStyle, strokeStyle } = legend;
+
+                                // Desenha um quadrado dividido ao meio para cada colaborador
+                                const x = legend.textWidth + 20;
+                                const y = legend.top + 10 * index;
+
+                                ctx.fillStyle = fillStyle;
+                                ctx.fillRect(x, y, 10, 10);
+
+                                ctx.fillStyle = strokeStyle;
+                                ctx.fillRect(x + 5, y, 5, 10);
+                            });
+                        }
+                    }]
+                });
+                //
+                //
+                //
+                // Gera cores aleatórias
+                function generateRandomColors(count) {
+                    const colors = [];
+                    for (let i = 0; i < count; i++) {
+                        const r = Math.floor(Math.random() * 200);
+                        const g = Math.floor(Math.random() * 200);
+                        const b = Math.floor(Math.random() * 200);
+                        colors.push(`rgba(${r}, ${g}, ${b}, 0.8)`);
+                    }
+                    return colors;
+                }
+                const ctxClientes = document.getElementById('graficoTarefasPorCliente').getContext('2d');
+
+                const labelsEmpresas = {{ labels_empresas|safe }};
+                const dataEmpresas = {{ data_empresas|safe }};
+
+                // Cria o plugin para desenhar o texto no centro do gráfico
+                const centerTextPlugin = {
+                    id: 'centerTextPlugin',
+                    afterDatasetsDraw(chart) {
+                        const { ctx, chartArea } = chart;
+                        if (!chartArea) return;
+
+                        const { left, top, width, height } = chartArea;
+                        const centerX = left + width / 2;
+                        const centerY = top + height / 2;
+                        const radius = chart.innerRadius || 0;
+
+                        ctx.save();
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.font = '16px Times New Roman';
+                        ctx.fillStyle = 'black';
+
+                        const activeElement = chart.tooltip?.getActiveElements?.()?.[0];
+
+                        ctx.clearRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+
+                        if (activeElement) {
+                            const index = activeElement.index;
+                            const text = chart.data.labels?.[index] || '';
+                            ctx.fillText(text, centerX, centerY);
+                        }
+
+                        ctx.restore();
+                    }
+                };
+
+                const graficoTarefasPorCliente = new Chart(ctxClientes, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labelsEmpresas,
+                        datasets: [{
+                            label: 'Tarefas por Cliente',
+                            data: dataEmpresas,
+                            backgroundColor: generateRandomColors(dataEmpresas.length),
+                            borderColor: generateRandomColors(dataEmpresas.length),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true, // Garante adaptabilidade
+                        maintainAspectRatio: false, // Mantém proporções
+                        plugins: {
+                            tooltip: {
+                                enabled: true, // Garante que tooltips estejam ativos
+                                callbacks: {
+                                    label: function (context) {
+                                        const label = context.label || ''; // Nome da empresa
+                                        const value = context.raw || 0; // Quantidade de tarefas
+                                        return `${value} Tarefas`; // Exibe nome + valor no tooltip
+                                    },
+                                }
+                            },
+                            legend: {
+                                display: false // Remove a legenda
+                            },
+                            // title: {
+                            //     display: true,
+                            //     text: 'Tarefas por Cliente ({{ primeiro_dia|date:"d/m" }} - {{ ultimo_dia|date:"d/m" }})',
+                            //     font: {
+                            //         size: 20,
+                            //         family: 'Times New Roman'
+                            //     },
+                            //     padding: {
+                            //         bottom: 50 // Ajuste este valor conforme necessário
+                            //     }
+                            // }
+                        },
+                        layout: {
+                            padding: {
+                                top: 10, // Ajuste os valores conforme necessário
+                                right: 10,
+                                bottom: 10,
+                                left: 10
+                            }
+                        },
+                        hover: {
+                            mode: 'nearest', // Habilita interação por proximidade
+                            intersect: true
+                        }
+                    },
+                    plugins: [centerTextPlugin]
+                });
+
+
+
+
+                console.log('Labels:', labelsEmpresas);
+                console.log('Data:', dataEmpresas);
+
+            </script>
         </div>
     </div>
 {% endblock %}

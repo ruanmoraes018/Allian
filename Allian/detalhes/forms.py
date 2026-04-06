@@ -3,14 +3,18 @@ from .models import Computador
 
 class ComputadorForm(forms.ModelForm):
     nome_computador = forms.CharField(label='Nome do Computador')
-    numero_anydesk = forms.CharField(label='Numeração do AnyDesk')
+    numero_anydesk = forms.IntegerField(label='Numeração do AnyDesk')
+    numero_supremo = forms.IntegerField(label='Numeração do Supremo', required=False)
+    obs = forms.CharField(
+        widget=forms.Textarea(attrs={'rows': 2}),
+        required=False
+    )
 
     def clean(self):
         cleaned_data = super().clean()
 
         # Aplicando a conversão para maiúsculas para cada campo
         cleaned_data['nome_computador'] = self.maiusculas(cleaned_data.get('nome_computador'))
-        cleaned_data['numero_anydesk'] = self.maiusculas(cleaned_data.get('numero_anydesk'))
 
         return cleaned_data
 
@@ -21,4 +25,4 @@ class ComputadorForm(forms.ModelForm):
 
     class Meta:
         model = Computador
-        fields = ["nome_computador", "numero_anydesk", "obs"]
+        fields = ["nome_computador", "numero_anydesk", "numero_supremo", "obs"]

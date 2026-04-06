@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Gerar PDF{% endblock %}
+
+{% block content %}
+<div class="container-xxl mt-4 bg-white rounded">
+    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'lista-empresas' %}" id="item-naveg">Empresas</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Gerar PDF</li>
+        </ol>
+    </nav>
+    <h3 class="titulo">Gerar PDF - {{ tipo }}</h3>
+    <div class="formularios">
+        <form method="POST" id="createForm">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <div class="base_botao">
+                <button type="button" class="btn btn-success botoes" data-bs-toggle="modal" data-bs-target="#staticBackdrop" id="openModalBtn">Gerar</button>
+                <a href="{% url 'lista-empresas' %}" class="btn btn-secondary botoes" id="voltarBtn" style="margin-right: 10px;">Voltar</a>
+            </div>
+            <!-- Modal -->
+            <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header titulo-modal">
+                            <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                        </div>
+                        <div class="modal-body">
+                            <p>Você confirma a GERAÇÃO DO DOCUMENTO?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loadingModal" id="confirmBtn"><u>S</u>im</button>
+                            <button type="button" class="btn btn-secondary" id="btnRecusa" data-bs-dismiss="modal"><u>N</u>ão</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal border-0 d-flex align-items-center">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,481 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Lista - Conferências{% endblock %}
+<style>
+    body{font-family:Arial,sans-serif;margin:20px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid #ccc;padding:8px}
+    th{background:#f5f5f5}
+    a.btn{padding:6px 10px;border:1px solid #333;border-radius:6px;text-decoration:none}
+</style>
+{% block content %}
+    <div class="container-xxl mt-4 bg-white rounded">
+        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Conferências</li>
+            </ol>
+        </nav>
+        <h1 class="mb-4 text-center">Listagem de Conferências</h1>
+        {% if messages %}
+            <div id="django-messages" data-messages='[
+                {% for message in messages %}
+                    {"text": "{{ message|escapejs }}", "tag": "{{ message.tags }}"}
+                    {% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]'></div>
+        {% endif %}
+        <a id="add-link" href="{% url 'add-conferencia' %}">
+            <div class="col-2 add-div" data-bs-toggle="modal" data-bs-target="#loadingModal" title="Adicionar">
+                <i class="fas fa-plus"></i>Novo
+            </div>
+        </a>
+        <!--<form method="GET" id="search-form">-->
+        <!--    <div class="row g-3 align-items-end">-->
+        <!--        <div class="col-md-1 search-div">-->
+        <!--            <label class="form-label">Filtro:</label>-->
+        <!--            <select name="tp" id="tp" class="form-control">-->
+        <!--                <option value="desc" {% if request.GET.tp == 'desc' %}selected{% endif %}>Descrição</option>-->
+        <!--                <option value="cod" {% if request.GET.tp == 'cod' %}selected{% endif %}>Código</option>-->
+        <!--            </select>-->
+        <!--        </div>-->
+        <!--        <div class="col-md-3 search-div">-->
+        <!--            <label class="form-label">Conteúdo:</label>-->
+        <!--            <input class="form-control" type="text" name="search" id="search" placeholder="Digite o termo de busca" value="{{ request.GET.search }}">-->
+        <!--        </div>-->
+        <!--        <div class="col-md-2 search-div">-->
+        <!--            <label class="form-label">Colaborador:</label>-->
+        <!--            <select name="col" id="col" class="form-control">-->
+        <!--                <option value="">Selecione</option>-->
+        <!--                {% for colaborador in colaboradores %}-->
+        <!--                    {% if colaborador.situacao == 'Ativo' %}-->
+        <!--                        <option value="{{ colaborador.id }}" {% if request.GET.col == colaborador.id|stringformat:"s" %}selected{% endif %}>{{ colaborador.nome }}</option>-->
+        <!--                    {% endif %}-->
+        <!--                {% endfor %}-->
+        <!--            </select>-->
+        <!--        </div>-->
+        <!--        <div class="col-md-1 search-div">-->
+        <!--            <label class="form-label">Status:</label>-->
+        <!--            <select name="sit" id="sit" class="form-control">-->
+        <!--                <option value="Pendente" {% if request.GET.sit == 'Pendente' %}selected{% endif %}>Pendente</option>-->
+        <!--                <option value="Resolvida" {% if request.GET.sit == 'Resolvida' %}selected{% endif %}>Resolvida</option>-->
+        <!--                <option value="Todas" {% if request.GET.sit == 'Todas' %}selected{% endif %}>Todas</option>-->
+        <!--            </select>-->
+        <!--        </div>-->
+        <!--        <div class="col-md-1 search-div">-->
+        <!--            <label class="form-label">Data:</label>-->
+        <!--            <select class="form-control" id="usar-data" name="por_dt">-->
+        <!--                <option value="Sim" {% if request.GET.por_dt == 'Sim' %}selected{% endif %}>Sim</option>-->
+        <!--                <option value="Nao" {% if request.GET.por_dt == 'Nao' %}selected{% endif %}>Não</option>-->
+        <!--            </select>-->
+        <!--        </div>-->
+        <!--        <div class="col-md-3 search-div">-->
+        <!--            <div class="row g-3">-->
+        <!--                <div class="col">-->
+        <!--                    <label class="form-label">De:</label>-->
+        <!--                    <input class="form-control" type="text" name="dt_ini" id="data_inicio" value="{{ request.GET.dt_ini }}">-->
+        <!--                </div>-->
+        <!--                <div class="col">-->
+        <!--                    <label class="form-label">Até:</label>-->
+        <!--                    <input class="form-control" type="text" name="dt_fim" id="data_fim" value="{{ request.GET.dt_fim }}">-->
+        <!--                </div>-->
+        <!--            </div>-->
+        <!--        </div>-->
+        <!--        <div class="col-md-1 search-div">-->
+        <!--            <label class="form-label">Reg.:</label>-->
+        <!--            <select class="form-control" id="qtd_reg" name="reg">-->
+        <!--                <option value="10" {% if request.GET.reg == '10' %}selected{% endif %}>10</option>-->
+        <!--                <option value="20" {% if request.GET.reg == '20' %}selected{% endif %}>20</option>-->
+        <!--                <option value="30" {% if request.GET.reg == '30' %}selected{% endif %}>30</option>-->
+        <!--                <option value="40" {% if request.GET.reg == '40' %}selected{% endif %}>40</option>-->
+        <!--                <option value="50" {% if request.GET.reg == '50' %}selected{% endif %}>50</option>-->
+        <!--                <option value="todas" {% if request.GET.reg == 'todas' %}selected{% endif %}>Todas</option>-->
+        <!--            </select>-->
+        <!--        </div>-->
+        <!--        <div class="col search-div d-flex justify-content-start">-->
+        <!--            <button class="btn btn-secondary" title="Consultar tarefas por data" type="submit" id="data-btn" data-bs-toggle="modal" data-bs-target="#loadingModal">🔎</button>-->
+        <!--        </div>-->
+        <!--    </div>-->
+        <!--</form>-->
+        <form id="multi-form">
+            {% csrf_token %}
+            <div class="table-container">
+                <table class="table table-bordered table-responsive-md table-rounded table-striped" id="tabelas-lista">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col" style="text-align: center; cursor: pointer; width: 10px;" onclick="toggleSelectAll()">
+                                <input type="checkbox" class="form-check-input" id="select-all" onclick="event.stopPropagation(); toggleSelectAll();">
+                            </th>
+                            <th scope="col" style="text-align: center;">Opções</th>
+                            <th scope="col" style="width: 6%; text-align: center;">Código</th>
+                            <th scope="col" style="width: 8%; text-align: center;">Situação</th>
+                            <th scope="col" style="text-align: justify;">Descrição</th>
+                            <th scope="col" style="text-align: justify; width: 11%;">Início</th>
+                            <th scope="col" style="text-align: justify; width: 11%;">Fim</th>
+                            <th scope="col" style="text-align: justify;">Observações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in conferencias %}
+                            <tr>
+                                {% if c.situacao == 'Aberta' %}
+                                    <td style="text-align: center; padding-top: 13px; cursor: pointer;" onclick="toggleTaskCheckbox(this)">
+                                        <input type="checkbox" class="form-check-input task-checkbox" name="multi" value="{{ c.id }}" onclick="event.stopPropagation(); checkIfAllSelected(); updateMassChangesButton();">
+                                    </td>
+                                    <td style="width: 6%;">
+                                        <span>
+                                            <i class="fas fa-trash" title="Deletar Conferência" data-bs-toggle="modal" data-bs-target="#modal-{{ c.id }}"></i>
+                                        </span>
+                                        <!-- Modal ÚNICO para cada c -->
+                                        <div class="modal fade" id="modal-{{ c.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalLabel-{{ c.id }}" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content">
+                                                    <div class="modal-header titulo-modal">
+                                                        <h1 class="modal-title fs-5" id="modalLabel-{{ c.id }}">
+                                                            <i class="fa-regular fa-circle-question"></i> Confirmação!
+                                                        </h1>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>Você confirma a EXCLUSÃO DA CONFERÊNCIA <strong>{{ c.id }}</strong>?</p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <a href="{% url 'deletar-conferencia' c.id %}">
+                                                            <button type="button" class="btn btn-primary">
+                                                                <u>S</u>im
+                                                            </button>
+                                                        </a>
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><u>N</u>ão</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <a href="{% url 'detalhe-conferencia' c.id %}"><span><i class="fas fa-edit" title="Editar Conferencia" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                        <a href="{% url 'finalizar-conferencia' c.id %}"><span><i class="fas fa-check" title="Finalizar Conferencia" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                        <a href="#">
+                                            <span>
+                                                <i class="fa-solid fa-file-invoice"
+                                                    title="Visualizar Conferência realizada"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalListaConferencia{{ c.id }}">
+                                                </i>
+                                            </span>
+                                        </a>
+                                        <!-- Modal -->
+                                        <div class="modal fade" id="modalListaConferencia{{ c.id }}" tabindex="-1" aria-labelledby="modalListaConferenciaLabel{{ c.id }}" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header titulo-modal">
+                                                        <i class="fa-solid fa-file-invoice text-white"></i>
+                                                        <h1 class="modal-title fs-5" id="modalListaConferenciaLabel{{ c.id }}">
+                                                            Lista de Itens da Conferência #{{ c.id }}
+                                                        </h1>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row g-3">
+                                                            <div class="col-12">
+                                                                <label class="form-label fw-bold">Descrição:</label>
+                                                                <input class="form-control" type="text" value="{{ c.descricao }}" disabled readonly>
+                                                            </div>
+                                                            <div class="col-12 mt-2">
+                                                                <label class="form-label fw-bold">Itens:</label>
+                                                                <div style="max-height: 200px; overflow-y: auto;">
+                                                                    <table class="table table-sm table-bordered table-responsive-md table-rounded table-striped tbl-itens-conf">
+                                                                        <thead class="table-dark">
+                                                                            <tr>
+                                                                                <th>Código</th>
+                                                                                <th>Quantidade</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            {% for item in c.itens.all %}
+                                                                                <tr>
+                                                                                    <td>{{ item.codigo }}</td>
+                                                                                    <td>{{ item.quantidade }}</td>
+                                                                                </tr>
+                                                                            {% empty %}
+                                                                                <tr>
+                                                                                    <td colspan="2" class="text-center">Nenhum item encontrado.</td>
+                                                                                </tr>
+                                                                            {% endfor %}
+                                                                        </tbody>
+                                                                    </table>
+                                                                    <div class="row g-3">
+                                                                        <div class="col-md-6">
+                                                                            <label class="form-label fw-bold"> Total de Códigos:</label>
+                                                                            <input class="form-control" type="text" value="{{ c.tot_cod }}" disabled readonly>
+                                                                        </div>
+                                                                        <div class="col-md-6">
+                                                                            <label class="form-label fw-bold"> Total de Quantidades:</label>
+                                                                            <input class="form-control" type="text" value="{{ c.tot_quant }}" disabled readonly>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-12 mt-2">
+                                                                <label class="form-label fw-bold">Observações:</label>
+                                                                <textarea class="form-control" disabled readonly>{{ c.observacao }}</textarea>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button class="btn btn-success btn-sm"
+                                                                type="button"
+                                                                onclick="exportarListaXLS(this)">
+                                                            <i class="fa-solid fa-file-excel"></i> Exportar XLS
+                                                        </button>
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="align-items: center;">
+                                        {{ c.id }}
+                                    </td>
+                                    <td style="align-items: center;">
+                                        <div style="text-align: center; background-color: #005eff; color: white; border-radius: 20px; margin-top: 5px; padding-left: 10px; padding-right: 10px;">
+                                            <strong>{{ c.situacao }}</strong>
+                                        </div>
+                                    </td>
+                                    <td style="text-align: justify;">
+                                        {{ c.descricao }}
+                                    </td>
+                                    <td>{{ c.criado_em|date:"d/m/Y" }}</td>
+                                    <td class="text-center">
+                                        -
+                                    </td>
+                                {% else %}
+                                <td style="text-align: center; padding-top: 13px; cursor: pointer;" onclick="toggleTaskCheckbox(this)">
+                                        <input type="checkbox" class="form-check-input task-checkbox" name="multi" value="{{ c.id }}" onclick="event.stopPropagation(); checkIfAllSelected(); updateMassChangesButton();">
+                                </td>
+                                    <td style="width: 6%;">
+                                        <a href="#">
+                                            <span>
+                                                <i class="fa-solid fa-file-invoice"
+                                                    title="Visualizar Conferência realizada"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalListaConferencia{{ c.id }}">
+                                                </i>
+                                            </span>
+                                        </a>
+                                        <!-- Modal -->
+                                        <div class="modal fade" id="modalListaConferencia{{ c.id }}" tabindex="-1" aria-labelledby="modalListaConferenciaLabel{{ c.id }}" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header titulo-modal">
+                                                        <i class="fa-solid fa-file-invoice text-white"></i>
+                                                        <h1 class="modal-title fs-5" id="modalListaConferenciaLabel{{ c.id }}">
+                                                            Lista de Itens da Conferência #{{ c.id }}
+                                                        </h1>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row g-3">
+                                                            <div class="col-12">
+                                                                <label class="form-label fw-bold">Descrição:</label>
+                                                                <input class="form-control" type="text" value="{{ c.descricao }}" disabled readonly>
+                                                            </div>
+                                                            <div class="col-12 mt-2">
+                                                                <label class="form-label fw-bold">Itens:</label>
+                                                                <div style="max-height: 200px; overflow-y: auto;">
+                                                                    <table class="table table-sm table table-bordered table-responsive-md table-rounded table-striped">
+                                                                        <thead class="table-dark">
+                                                                            <tr>
+                                                                                <th>Código</th>
+                                                                                <th>Quantidade</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            {% for item in c.itens.all %}
+                                                                                <tr>
+                                                                                    <td>{{ item.codigo }}</td>
+                                                                                    <td>{{ item.quantidade }}</td>
+                                                                                </tr>
+                                                                            {% empty %}
+                                                                                <tr>
+                                                                                    <td colspan="2" class="text-center">Nenhum item encontrado.</td>
+                                                                                </tr>
+                                                                            {% endfor %}
+                                                                        </tbody>
+                                                                    </table>
+                                                                    <div class="row g-3">
+                                                                        <div class="col-md-6">
+                                                                            <label class="form-label fw-bold"> Total de Códigos:</label>
+                                                                            <input class="form-control" type="text" value="{{ c.tot_cod }}" disabled readonly>
+                                                                        </div>
+                                                                        <div class="col-md-6">
+                                                                            <label class="form-label fw-bold"> Total de Quantidades:</label>
+                                                                            <input class="form-control" type="text" value="{{ c.tot_quant }}" disabled readonly>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-12 mt-2">
+                                                                <label class="form-label fw-bold">Observações:</label>
+                                                                <textarea class="form-control" disabled readonly>{{ c.observacao }}</textarea>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button class="btn btn-success btn-sm"
+                                                                type="button"
+                                                                onclick="exportarListaXLS(this)">
+                                                            <i class="fa-solid fa-file-excel"></i> Exportar XLS
+                                                        </button>
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="align-items: center;">
+                                        {{ c.id }}
+                                    </td>
+                                    <td style="align-items: center;">
+                                        <div style="text-align: center; background-color: #3CB371; color: white; border-radius: 20px; margin-top: 5px; padding-left: 10px; padding-right: 10px;">
+                                            <strong>{{ c.situacao }}</strong>
+                                        </div>
+                                    </td>
+                                    <td style="text-align: justify;">
+                                        {{ c.descricao }}
+                                    </td>
+                                    <td>{{ c.criado_em|date:"d/m/Y" }}</td>
+                                    <td>
+                                        {{ c.finalizado_em|date:"d/m/Y" }}
+                                    </td>
+                                {% endif %}
+                                <td style="text-align: justify;">
+                                    {{ c.observacao }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="10" class="me-auto" style="text-align: center;">
+                                    Nenhuma conferência encontrada.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+            <!--<button type="button" style="margin-top: 10px;" disabled id="update-selected" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#updateModal">Ações em Massa</button>-->
+        </form>
+        <div class="mt-3 text-justify">
+            <strong>Total de Conferências Listadas: {{ conferencias|length }}</strong><br>
+        </div>
+        <nav aria-label="Page navigation example" style="padding-bottom: 1px;">
+            <ul class="pagination justify-content-center">
+                <!-- Botão para a primeira página -->
+                {% if conferencias.number > 1 and conferencias.number > 3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="First">
+                            <span aria-hidden="true" style="color: #8b008b;">1</span>
+                        </a>
+                    </li>
+                {% endif %}
+                <!-- Mostrar reticências à esquerda, somente se estiver muito distante da primeira página -->
+                {% if conferencias.number > 4 %}
+                    <li class="page-item disabled">
+                        <a class="page-link">...</a>
+                    </li>
+                {% endif %}
+                <!-- Exibir as páginas ao redor da página atual -->
+                {% for num in conferencias.paginator.page_range %}
+                    {% if num >= conferencias.number|add:'-2' and num <= conferencias.number|add:'2' %}
+                        {% if conferencias.number == num %}
+                            <li class="page-item active" aria-current="page">
+                                <span class="page-link" style="background-color: #8b008b; color: white;">{{ num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" style="color: #8b008b;" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+                <!-- Mostrar reticências à direita, se houver muitas páginas à frente -->
+                {% if conferencias.number < conferencias.paginator.num_pages|add:'-3' %}
+                    <li class="page-item disabled">
+                        <a class="page-link">...</a>
+                    </li>
+                {% endif %}
+                <!-- Botão para a última página -->
+                {% if conferencias.number < conferencias.paginator.num_pages and conferencias.number < conferencias.paginator.num_pages|add:'-2' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ conferencias.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <span aria-hidden="true" style="color: #8b008b;">{{ conferencias.paginator.num_pages }}</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal border-0 d-flex align-items-center">
+                    <div class="modal-body text-center">
+                        <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="visually-hidden">Carregando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        function exportarListaXLS(botao) {
+            const modal = botao.closest(".modal");
+            if (!modal) {
+                console.error("Modal não encontrado");
+                return;
+            }
+            const tabela = modal.querySelector("table");
+            if (!tabela) {
+                alert("Tabela não encontrada.");
+                return;
+            }
+            const titulo = modal.querySelector(".modal-title")?.innerText || "";
+            const idMatch = titulo.match(/#(\d+)/);
+            const confId = idMatch ? idMatch[1] : "ID";
+            const descricaoInput = modal.querySelector('input[readonly]');
+            const descricao = descricaoInput?.value || "Sem_Descricao";
+            let dados = [];
+            tabela.querySelectorAll("tbody tr").forEach(tr => {
+                const tds = tr.querySelectorAll("td");
+                if (tds.length === 2) {
+                    const codigo = tds[0].innerText.trim();
+                    const quantidade = tds[1].innerText.trim();
+                    if (codigo && !codigo.includes("Nenhum")) {
+                        dados.push([codigo, quantidade]);
+                    }
+                }
+            });
+            if (dados.length === 0) {
+                alert("Nenhum item para exportar.");
+                return;
+            }
+            dados.sort((a, b) => {
+                if (!isNaN(a[0]) && !isNaN(b[0])) {
+                    return Number(a[0]) - Number(b[0]);
+                }
+                return a[0].localeCompare(b[0], 'pt-BR', { numeric: true });
+            });
+            dados.unshift(["IDPRODUTO", "QUANTIDADE"]);
+            const ws = XLSX.utils.aoa_to_sheet(dados);
+            ws["!cols"] = [
+                { wch: 20 }, // Código
+                { wch: 15 }  // Quantidade
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Itens");
+            const nomeArquivo = `Conf. ${confId} - ${descricao}`
+                .replace(/[\\/:*?"<>|]+/g, "_")
+                .trim();
+            XLSX.writeFile(wb, `${nomeArquivo}.xls`, {
+                bookType: "xls"
+            });
+        }
+    </script>
+{% endblock %}

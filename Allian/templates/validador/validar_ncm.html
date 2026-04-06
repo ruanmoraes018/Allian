@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Validar NCM de Cliente{% endblock %}
+
+{% block content %}
+<div class="container-xxl mt-4 bg-white rounded p-4">
+
+    <h3 class="titulo text-center mb-4">Verificador Inteligente de NCM</h3>
+
+    <style>
+        .ok { background-color: #d4edda; }
+        .erro { background-color: #f8d7da; }
+        .duvida { background-color: #fff3cd; }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 12px;
+        }
+
+        th, td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #343a40;
+            color: white;
+        }
+
+        .sugestao-box {
+            font-size: 12px;
+        }
+
+        .sug-item {
+            padding: 5px;
+            border-radius: 5px;
+            margin-bottom: 6px;
+            background: #f9f9f9;
+        }
+
+        .badge-score {
+            background: #007bff;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 10px;
+        }
+
+        .ncm-tag {
+            font-weight: bold;
+            color: #000;
+        }
+    </style>
+
+    <form method="post" enctype="multipart/form-data" class="mb-4">
+        {% csrf_token %}
+
+        <div class="alert alert-info">
+            Esta ferramenta valida se o NCM informado corresponde à descrição do produto utilizando <strong>IA semântica</strong>.
+            <br>
+            <a href="{% url 'modelo-importacao' %}">Baixar modelo de importação</a>
+        </div>
+
+        <div class="row">
+            <div class="col-md-10 mt-2">
+                <input type="file" class="form-control" name="arquivo" required>
+            </div>
+
+            <div class="col-md-2 mt-2">
+                <button type="submit" onclick="mostrarLoading()" class="btn btn-success w-100">
+                    Validar
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {% if resultados %}
+        <h4 class="mb-3">Resultado da Análise</h4>
+
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>NCM</th>
+                    <th>Descrição Oficial</th>
+                    <th>Similaridade</th>
+                    <th>Status</th>
+                    <th>Sugestões IA</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in resultados %}
+                    <tr class="
+                        {% if row.status == 'OK' %}ok
+                        {% elif row.status == 'DÚVIDA' %}duvida
+                        {% else %}erro
+                        {% endif %}
+                    ">
+                        <td>{{ row.produto }}</td>
+
+                        <td class="ncm-tag">{{ row.ncm_informado }}</td>
+
+                        <td>{{ row.descricao_ncm|default:"-" }}</td>
+
+                        <td>
+                            <strong>{{ row.similaridade }}%</strong>
+                        </td>
+
+                        <td>
+                            <strong>{{ row.status }}</strong>
+                        </td>
+
+                        <td>
+                            {% if row.sugestoes %}
+                                <div class="sugestao-box">
+                                    {% for s in row.sugestoes|slice:":3" %}
+                                        <div class="sug-item">
+                                            <span class="ncm-tag">{{ s.NCM }}</span><br>
+                                            {{ s.Descricao }}<br>
+                                            <span class="badge-score">{{ s.score }}%</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span class="text-muted">Sem sugestão</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <!-- LOADING -->
+    <div class="modal fade" id="loadingModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 text-center p-4">
+                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+                <p class="mt-3">Processando com IA...</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function mostrarLoading() {
+    const modal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    modal.show();
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Atualizar Chamado{% endblock %}
+{% block content %}
+<div class="container-xxl mt-4 bg-white rounded">
+    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'lista-chamados' %}" id="item-naveg">Chamado</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Atualizar</li>
+        </ol>
+    </nav>
+    <h1 class="titulo">Atualizar Chamado:</h1>
+    <div class="formularios">
+        <form method="POST" id="createForm">
+            {% csrf_token %}
+            {% if chamado %}
+                {% if error_messages %}
+                    <div id="toast-messages" data-messages='[
+                        {"text": "{% for message in error_messages %}{{ message }}<br>{% endfor %}", "tag": "error"}
+                    ]'></div>
+                {% endif %}
+                <div class="row g-3" style="margin-left: -8px;">
+                    <div class="col-md-6">
+                        {{ form.nome_empresa|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.nome_responsavel|as_crispy_field }}
+                    </div>
+                    <div class="col-md-12">
+                        {{ form.anydesk|as_crispy_field }}
+                    </div>
+                    <div class="col-md-12">
+                        {{ form.problema|as_crispy_field }}
+                    </div>
+                    <div class="col-md-10" id="div_id_itens">
+                        <label for="id_itens" class="form-label requiredField">Itens</label>
+                        <input type="text" class="form-control" id="id_itens" name="itens">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-success" id="addItemBtn"><i class="fas fa-plus"></i> Incluir</button>
+                    </div>
+                    <table class="table table-bordered" id="itensTable" style="margin-left: 10px; width: 98.5%;">
+                        <thead>
+                            <tr>
+                                <th col="auto" style="text-align: justify;">Itens</th>
+                                <th col="auto" style="text-align: justify;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in itens %}
+                                <tr>
+                                    <td style="text-align: justify;">{{ item }}</td>
+                                    <td style="text-align: justify;">
+                                        <button type="button" class="btn btn-warning btn-sm editItemBtn" data-bs-toggle="modal" data-bs-target="#editItemModal">Editar</button>
+                                        <button type="button" class="btn btn-danger btn-sm deleteItemBtn" data-item="{{ item }}">Excluir</button>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <input type="hidden" id="id_itens_chamado" name="itens_chamado">
+                </div>
+            {% endif %}
+            <div class="base_botao">
+                <button type="button" class="btn btn-success botoes" data-bs-toggle="modal" data-bs-target="#staticBackdrop" id="openModalBtn">Atualizar</button>
+                <a href="#" class="btn btn-secondary botoes" id="voltarBtn" style="margin-right: 10px;" data-bs-toggle="modal" data-bs-target="#loadingModal">Voltar</a>
+            </div>
+        </form>
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header titulo-modal">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                </div>
+                <div class="modal-body">
+                    <p>Você confirma a ALTERAÇÃO DO CHAMADO?</p>
+                </div>
+                <div class="modal-footer">
+                    <!-- Alterado para type="submit" -->
+                    <button type="submit" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loadingModal" id="confirmBtn"><u>S</u>im</button>
+                    <button type="button" class="btn btn-secondary" id="btnRecusa" data-bs-dismiss="modal"><u>N</u>ão</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="editItemModal" tabindex="-1" aria-labelledby="editItemModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editItemModalLabel">Editar Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="form-control" id="editItemInput" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" id="saveEditBtn" data-bs-dismiss="modal">Salvar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal border-0 d-flex align-items-center">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+{% endblock %}

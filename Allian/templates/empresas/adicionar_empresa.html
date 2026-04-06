@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% block title %}Cadastrar Empresa{% endblock %}
+{% block content %}
+<div class="container-xxl mt-4 bg-white rounded">
+    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'lista-empresas' %}" id="item-naveg">Empresas</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Adicionar</li>
+        </ol>
+    </nav>
+    <h1 class="titulo">Adicionar Nova Empresa:</h1>
+    <div class="formularios">
+        <form method="POST" id="createForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form %}
+                {% if error_messages %}
+                    <div id="toast-messages" data-messages='[
+                        {"text": "{% for message in error_messages %}{{ message }}<br>{% endfor %}", "tag": "error"}
+                    ]'></div>
+                {% endif %}
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-info" id="empresaBtn">Empresa</button>
+                    <button type="button" class="btn btn-info" id="dados_sistemaBtn">Sistema</button>
+                    <button type="button" class="btn btn-info" id="administradorBtn">Administrador</button>
+                </div>
+                <!--Seção da empresa-->
+                <div class="form-section" id="empresa">
+                    <div class="row g-3" style="margin-left: -8px;">
+                        <div class="col-md-1">
+                            {{ form.situacao|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.principal|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.pessoa|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.cnpj|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.inscricao_estadual|as_crispy_field }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.razao_social|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1" id="div_id_logo">
+                            <input type="file" id="id_logo" name="logo" style="display: none;" onchange="previewImage(event)">
+                            <img id="logo-preview"
+                                 src="{% if empresa.logo %}{{ empresa.logo.url }}{% else %}https://cdn-icons-png.freepik.com/512/2725/2725169.png{% endif %}"
+                                 alt="Logo da empresa"
+                                 title="Clique para alterar a imagem"
+                                 style="cursor: pointer; width: 90px; height: 90px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.nome|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.envio_xml|as_crispy_field }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.endereco|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.numero|as_crispy_field }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.bairro|as_crispy_field }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.cidade|as_crispy_field }}
+                            <input type="hidden" id="id_latitude" name="latitude">
+                            <input type="hidden" id="id_longitude" name="longitude">
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.cep|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.estado|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.fone|as_crispy_field }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.email|as_crispy_field }}
+                        </div>
+                    </div>
+                </div>
+                <!--Seção de Sistema-->
+                <div class="form-section" id="dados_sistema">
+                    <div class="row g-3" style="margin-left: -8px;">
+                        <div class="col-md-1">
+                            {{ form.id_sistema|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.id_aux|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.envio_mensalidade|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.valor_instalacao|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.valor_assessoria|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.tipo_mensalidade|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.num_contrato|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2 d-flex flex-column mb-3">
+                            {{ form.sistema|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1 d-flex flex-column mb-2">
+                            {{ form.dia_vencimento|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.data_certificado|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.quant_usuarios|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.ramo|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.mes_atual|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.tel_mens|as_crispy_field }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.email_cont|as_crispy_field }}
+                        </div>
+                    </div>
+                </div>
+                <!--Seção de Administrador-->
+                <div class="form-section" id="administrador">
+                    <div class="row g-3" style="margin-left: -8px;">
+                        <div class="col-md-6">
+                            {{ form.administrador|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.cpf|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.orgao_emissor|as_crispy_field }}
+                        </div>
+
+                        <div class="col-md-2">
+                            {{ form.data_nascimento|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.estado_civil|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.cep_administrador|as_crispy_field }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.endereco_administrador|as_crispy_field }}
+                        </div>
+                        <div class="col-md-1">
+                            {{ form.numero_administrador|as_crispy_field }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.bairro_administrador|as_crispy_field }}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.cidade_administrador|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.estado_administrador|as_crispy_field }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ form.contato_administrador|as_crispy_field }}
+                        </div>
+                        <div class="col-md-5" style="margin-bottom: 10px;">
+                            {{ form.email_administrador|as_crispy_field }}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            <div class="base_botao">
+                <button type="button" class="btn btn-success botoes" data-bs-toggle="modal" data-bs-target="#staticBackdrop" id="openModalBtn">Criar</button>
+                <a href="#" class="btn btn-secondary botoes" id="voltarBtn" style="margin-right: 10px;" data-bs-toggle="modal" data-bs-target="#loadingModal">Voltar</a>
+            </div>
+        </form>
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header titulo-modal">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                </div>
+                <div class="modal-body">
+                    <p>Você confirma a INCLUSÃO DA EMPRESA?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loadingModal" id="confirmBtn"><u>S</u>im</button>
+                    <button type="button" class="btn btn-secondary" id="btnRecusa" data-bs-dismiss="modal"><u>N</u>ão</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal border-0 d-flex align-items-center">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

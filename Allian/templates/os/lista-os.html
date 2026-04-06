@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Lista - O.S.{% endblock %}
+{% block content %}
+    <div class="container-xxl mt-4 bg-white rounded">
+        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">O.S.</li>
+            </ol>
+        </nav>
+        <h1 class="mb-4 text-center">Listagem de O.S.</h1>
+        {% if messages %}
+            <div id="django-messages" data-messages='[
+                {% for message in messages %}
+                    {"text": "{{ message|escapejs }}", "tag": "{{ message.tags }}"}
+                    {% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]'></div>
+        {% endif %}
+        <a id="add-link" href="{% url 'adicionar-os' %}">
+            <div class="col-2 add-div" data-bs-toggle="modal" data-bs-target="#loadingModal" title="Adicionar">
+                <i class="fas fa-plus"></i>Novo
+            </div>
+        </a>
+        <form method="GET" id="search-form">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Filtro:</label>
+                    <select name="tp" id="tp" class="form-control">
+                        <option value="desc" {% if request.GET.tp == 'desc' %}selected{% endif %}>Descrição</option>
+                        <option value="cod" {% if request.GET.tp == 'cod' %}selected{% endif %}>Código</option>
+                    </select>
+                </div>
+                <div class="col-md-2 search-div">
+                    <label class="form-label">Conteúdo:</label>
+                    <input class="form-control" type="text" name="search" id="search" placeholder="Digite o termo de busca" value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-3 search-div">
+                    <label class="form-label">Cliente:</label>
+                    <select class="form-control" id="id_cliente" name="cliente">
+                        <option value="">Selecione um cliente</option>
+                        {% for ordem in os %}
+                            <option value="{{ ordem.cliente.id }}" {% if request.GET.cliente == ordem.cliente.id|stringformat:"s" %}selected{% endif %}>
+                                {{ ordem.cliente }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Status:</label>
+                    <select name="sit" id="sit" class="form-control">
+                        <option value="Aberta" {% if request.GET.sit == 'Aberta' %}selected{% endif %}>Aberta</option>
+                        <option value="Finalizada" {% if request.GET.sit == 'Finalizada' %}selected{% endif %}>Finalizada</option>
+                        <option value="Cancelada" {% if request.GET.sit == 'Cancelada' %}selected{% endif %}>Cancelada</option>
+                        <option value="Todas" {% if request.GET.sit == 'Todas' %}selected{% endif %}>Todas</option>
+                    </select>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Data:</label>
+                    <select class="form-control" id="usar-data" name="por_dt">
+                        <option value="Sim" {% if request.GET.por_dt == 'Sim' %}selected{% endif %}>Sim</option>
+                        <option value="Nao" {% if request.GET.por_dt == 'Nao' %}selected{% endif %}>Não</option>
+                    </select>
+                </div>
+                <div class="col-md-3 search-div">
+                    <div class="row">
+                        <div class="col">
+                            <label class="form-label">De:</label>
+                            <input class="form-control" type="text" name="dt_ini" id="data_inicio1" value="{{ request.GET.dt_ini }}">
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Até:</label>
+                            <input class="form-control" type="text" name="dt_fim" id="data_fim1" value="{{ request.GET.dt_fim }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1 search-div">
+                    <label class="form-label">Reg.:</label>
+                    <select class="form-control" id="qtd_reg" name="reg">
+                        <option value="10" {% if request.GET.reg == '10' %}selected{% endif %}>10</option>
+                        <option value="20" {% if request.GET.reg == '20' %}selected{% endif %}>20</option>
+                        <option value="30" {% if request.GET.reg == '30' %}selected{% endif %}>30</option>
+                        <option value="40" {% if request.GET.reg == '40' %}selected{% endif %}>40</option>
+                        <option value="50" {% if request.GET.reg == '50' %}selected{% endif %}>50</option>
+                        <option value="todas" {% if request.GET.reg == 'todas' %}selected{% endif %}>Todas</option>
+                    </select>
+                </div>
+                <div class="col search-div d-flex justify-content-start">
+                    <button class="btn btn-secondary" title="Consultar chamados por data" type="submit" id="data-btn" data-bs-toggle="modal" data-bs-target="#loadingModal">🔎</button>
+                </div>
+            </div>
+        </form>
+        <div class="table-container">
+            <table class="table table-bordered table-responsive-md table-rounded table-striped" id="tabelas-lista">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">Opções</th>
+                        <th scope="col" style="align-items: center;">Código</th>
+                        <th scope="col" style="align-items: center; width: 3%;"></th>
+                        <th scope="col" style="align-items: center;">Núm. Série</th>
+                        <th scope="col" style="align-items: center;">Cliente</th>
+                        <th scope="col" style="align-items: center;">Situação</th>
+                        <th scope="col" style="align-items: center;">Descrição</th>
+                        <th scope="col" style="align-items: center;">Colaborador</th>
+                        <th scope="col" style="text-align: center; width: 8.5%;">Dt. Emissão</th>
+                        <th scope="col" style="text-align: center; width: 8.5%;">Dt. Entrega</th>
+                        <th scope="col" style="align-items: center; width: 10%;">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ordem in os %}
+                        <tr>
+                            {% if ordem.situacao == 'Aberta' %}
+                                <td style="width: 75px;">
+                                    <span>
+                                        <i class="fas fa-trash" title="Deletar O.S." data-bs-toggle="modal" data-bs-target="#modal-{{ ordem.id }}"></i>
+                                    </span>
+
+                                    <!-- Modal ÚNICO para cada membro -->
+                                    <div class="modal fade" id="modal-{{ ordem.id }}" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalLabel-{{ ordem.id }}" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header titulo-modal">
+                                                    <h1 class="modal-title fs-5" id="modalLabel-{{ ordem.id }}">
+                                                        <i class="fa-regular fa-circle-question"></i> Confirmação!
+                                                    </h1>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Você confirma a EXCLUSÃO DA O.S. <strong>{{ ordem.id }}</strong>?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <a href="{% url 'deletar-os' ordem.id %}">
+                                                        <button type="button" class="btn btn-primary">
+                                                            <u>S</u>im
+                                                        </button>
+                                                    </a>
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><u>N</u>ão</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'atualizar-os' ordem.id %}"><span><i class="fas fa-edit" title="Editar" data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                    <a href="{% url 'alterar-situacao-os1' ordem.id %}"><span><i class="fas fa-check" title="Finalizar O.S." data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                    <a href="{% url 'gerar_os_pdf' ordem.id %}" target="_blank"><span><i class="fa-solid fa-file-pdf" title="Gerar PDF da O.S."></i></span></a>
+                                </td>
+                            {% elif ordem.situacao == 'Finalizada' %}
+                                <td style="width: 80px;">
+                                    <a href="{% url 'alterar-situacao-os2' ordem.id %}"><span><i class="fas fa-ban" title="Cancelar O.S." data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                    <a href="{% url 'gerar_os_pdf' ordem.id %}" target="_blank"><span><i class="fa-solid fa-file-pdf" title="Gerar PDF da O.S."></i></span></a>
+                                </td>
+                            {% else %}
+                                <td style="width: 80px;">
+                                    <a href="{% url 'alterar-situacao-os3' ordem.id %}"><span><i class="fas fa-reply" title="Estornar O.S." data-bs-toggle="modal" data-bs-target="#loadingModal"></i></span></a>
+                                    <a href="{% url 'gerar_os_pdf' ordem.id %}" target="_blank"><span><i class="fa-solid fa-file-pdf" title="Gerar PDF da O.S."></i></span></a>
+                                </td>
+                            {% endif %}
+                            <td style="align-items: center;">{{ ordem.id }}</td>
+                            <td style="text-align: center;"><i class="fa-solid fa-circle-info" id="info-icon" data-id="{{ ordem.id }}" title="Informações da O.S."></i></td>
+                            <td style="align-items: center; width: 140px;" class="task-item">
+                                ({{ ordem.serial }})<br>
+                            </td>
+                            <td style="align-items: center;">{{ ordem.cliente }}</td>
+                            {% if ordem.situacao == 'Aberta' %}
+                                <td style="text-align: center; width: 80px;" class="task-item">
+                                    <div style="background-color: #005eff; color: white; border-radius: 20px; padding-left: 5px; padding-right: 5px; margin-top: 5px;">
+                                        <strong>{{ ordem.situacao }}</strong>
+                                    </div>
+                                </td>
+                            {% elif ordem.situacao == 'Finalizada' %}
+                                <td style="text-align: center; width: 100px;" class="task-item">
+                                    <div style="background-color: #3CB371; color: white; border-radius: 20px; padding-left: 10px; padding-right: 10px; margin-top: 5px;">
+                                        <strong>{{ ordem.situacao }}</strong>
+                                    </div>
+                                </td>
+                            {% else %}
+                                <td style="text-align: center; width: 100px;" class="task-item">
+                                    <div style="background-color: #B22222; color: white; border-radius: 20px; padding-left: 5px; padding-right: 5px; margin-top: 5px;">
+                                        <strong>{{ ordem.situacao }}</strong>
+                                    </div>
+                                </td>
+                            {% endif %}
+                            <td style="align-items: center;" class="task-item ">{{ ordem.descricao }}</td>
+                            <td style="align-items: center;" class="task-item">{{ ordem.colaborador }}</td>
+                            <td style="text-align: center;" class="task-item">{{ ordem.data_emissao }}</td>
+                            <td style="text-align: center;" class="task-item">{{ ordem.data_entrega }}</td>
+                            <td style="align-items: center;" class="task-item">
+                                {% if ordem.vl_tot == None %}
+                                    <div style="color: #2E8B57; border-radius: 20px; padding-left: 5px; padding-right: 5px;">
+                                        <strong>R$ 0,00</strong>
+                                    </div>
+                                {% else %}
+                                    <div style="color: #2E8B57; border-radius: 20px; padding-left: 5px; padding-right: 5px;">
+                                        <strong>R$ {{ ordem.vl_tot }}</strong>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="14" class="me-auto" style="text-align: center;">
+                                Nenhuma O.S. encontrada.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-3 text-justify">
+            <strong>Total de O.S.: {{ os|length }}</strong>
+        </div>
+        <nav aria-label="Page navigation example" style="padding-bottom: 1px; position: relative; z-index: 1;">
+            <ul class="pagination justify-content-center">
+                {% if os.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ os.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Previous">
+                            <span aria-hidden="true" style="color: #8b008b;">&laquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" aria-label="Previous">
+                            <span aria-hidden="true" style="color: #8b008b;">&laquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+                {% for num in os.paginator.page_range %}
+                    {% if os.number == num %}
+                        <li class="page-item active" aria-current="page">
+                            <span class="page-link" style="background-color: #8b008b; color: white;">{{ num }}</span>
+                        </li>
+                    {% elif num > os.number|add:'-3' and num < os.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" style="color: #8b008b;" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if os.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ os.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Next">
+                            <span aria-hidden="true" style="color: #8b008b;">&raquo;</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" aria-label="Next">
+                            <span aria-hidden="true" style="color: #8b008b;">&raquo;</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal border-0 d-flex align-items-center">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="detalhesModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detalhesModalLabel"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="detalhesModalBody">
+                    <!-- Os dados da ordem de serviço serão preenchidos aqui -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Atualizar Proposta{% endblock %}
+
+{% block content %}
+<div class="container-xxl mt-4 bg-white rounded">
+    <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" id="item-naveg">Principal</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'lista-propostas' %}" id="item-naveg">Propostas</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Atualizar</li>
+        </ol>
+    </nav>
+    <h1 class="titulo">Atualizar Proposta:</h1>
+    <div class="formularios">
+        <form method="POST" id="createForm">
+            {% csrf_token %}
+            {% if proposta %}
+                {% if error_messages %}
+                    <div id="toast-messages" data-messages='[
+                        {"text": "{% for message in error_messages %}{{ message }}<br>{% endfor %}", "tag": "error"}
+                    ]'></div>
+                {% endif %}
+                <div class="row g-3" style="margin-left: -8px;">
+                    <div class="col-md-2">
+                        {{ form.num_prop|as_crispy_field }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.empresa|as_crispy_field }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.nome_emp|as_crispy_field }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.desc_imp|as_crispy_field }}
+                    </div>
+                    <div class="col-md-3 flex-column">
+                        {{ form.sistema|as_crispy_field }}
+                    </div>
+                    <div class="col-md-1">
+                        {{ form.qtd_usu|as_crispy_field }}
+                    </div>
+                    <div class="col-md-1">
+                        {{ form.vl_imp|as_crispy_field }}
+                    </div>
+                    <div class="col-md-1">
+                        {{ form.qtd_fil|as_crispy_field }}
+                    </div>
+                    <div class="col-md-1">
+                        {{ form.dsct_imp|as_crispy_field }}
+                    </div>
+                    <div class="col-md-1">
+                        {{ form.vl_fin_imp|as_crispy_field }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.desc_ass|as_crispy_field }}
+                    </div>
+                    <div class="col-md-1">
+                        {{ form.vl_ass|as_crispy_field }}
+                    </div>
+                    <div class="col-md-1">
+                        {{ form.qtd_ass|as_crispy_field }}
+                    </div>
+                    <div class="col-md-1">
+                        {{ form.dsct_ass|as_crispy_field }}
+                    </div>
+                    <div class="col-md-1">
+                        {{ form.vl_fin_ass|as_crispy_field }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.cidade|as_crispy_field }}
+                    </div>
+                    <div class="col-md-2">
+                        {{ form.data_prop|as_crispy_field }}
+                    </div>
+                    <div class="col-md-12" id="div_id_obs">
+                        {{ form.obs|as_crispy_field }}
+                    </div>
+                </div>
+            {% endif %}
+            <div class="base_botao">
+                <button type="button" class="btn btn-success botoes" data-bs-toggle="modal" data-bs-target="#staticBackdrop" id="openModalBtn">Atualizar</button>
+                <a href="#" class="btn btn-secondary botoes" id="voltarBtn" style="margin-right: 10px;" data-bs-toggle="modal" data-bs-target="#loadingModal">Voltar</a>
+            </div>
+        </form>
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header titulo-modal">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel"><i class="fa-regular fa-circle-question"></i> Confirmação!</h1>
+                </div>
+                <div class="modal-body">
+                    <p>Você confirma a ALTERAÇÃO DA PROPOSTA?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loadingModal" id="confirmBtn"><u>S</u>im</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><u>N</u>ão</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal border-0 d-flex align-items-center">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-danger spinner-lg" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
